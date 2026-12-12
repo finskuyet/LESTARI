@@ -43,10 +43,10 @@ export function LoginPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // State form login utama (Bidan/Kader & Ibu Balita)
+  // State form login utama (Bidan/Kader & Ibu Balita) — kosong dari awal demi keamanan
   const [activeRole, setActiveRole] = useState('petugas');
-  const [email, setEmail] = useState(PUBLIC_ROLE_CONFIG.petugas.demoEmail);
-  const [password, setPassword] = useState('lestari2026');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -58,8 +58,8 @@ export function LoginPage() {
   const tapTimerRef = useRef(null);
 
   const [adminModalOpen, setAdminModalOpen] = useState(false);
-  const [adminEmail, setAdminEmail] = useState('admin@lestari.id');
-  const [adminPassword, setAdminPassword] = useState('lestari2026');
+  const [adminEmail, setAdminEmail] = useState('');
+  const [adminPassword, setAdminPassword] = useState('');
   const [showAdminPass, setShowAdminPass] = useState(false);
   const [adminError, setAdminError] = useState('');
   const [adminLoading, setAdminLoading] = useState(false);
@@ -98,12 +98,15 @@ export function LoginPage() {
 
   const handleCloseAdminModal = () => {
     setAdminModalOpen(false);
+    setAdminEmail('');
+    setAdminPassword('');
+    setShowAdminPass(false);
+    setAdminError('');
     lockAdminAccess();
   };
 
   const handleSelectRole = (roleKey) => {
     setActiveRole(roleKey);
-    setEmail(PUBLIC_ROLE_CONFIG[roleKey].demoEmail);
     setErrorMsg('');
   };
 
@@ -362,7 +365,7 @@ export function LoginPage() {
                 Pendaftaran akun ibu dan petugas dilakukan langsung oleh Administrator atau Kader Posyandu Lestari untuk menjaga kerahasiaan data balita.
                 {!isSupabaseConfigured && (
                   <span className="block text-caption text-primary-dark font-medium mt-xs">
-                    Status Autentikasi: Mode Simulasi Lokal (kredensial praisi siap diuji).
+                    Status Autentikasi: Mode Simulasi Lokal aktif.
                   </span>
                 )}
               </p>
@@ -397,7 +400,8 @@ export function LoginPage() {
                 type="email"
                 value={adminEmail}
                 onChange={(e) => setAdminEmail(e.target.value)}
-                placeholder="admin@lestari.id"
+                placeholder="Masukkan email administrator"
+                autoComplete="off"
                 required
                 className="w-full h-[44px] pl-3xl pr-md rounded bg-surface border border-border text-body-md focus:border-primary focus:ring-2 focus:ring-primary-light focus:outline-none"
               />
@@ -417,7 +421,8 @@ export function LoginPage() {
                 type={showAdminPass ? 'text' : 'password'}
                 value={adminPassword}
                 onChange={(e) => setAdminPassword(e.target.value)}
-                placeholder="Masukkan kata sandi admin"
+                placeholder="Masukkan kata sandi administrator"
+                autoComplete="new-password"
                 required
                 className="w-full h-[44px] pl-3xl pr-4xl rounded bg-surface border border-border text-body-md focus:border-primary focus:ring-2 focus:ring-primary-light focus:outline-none"
               />
