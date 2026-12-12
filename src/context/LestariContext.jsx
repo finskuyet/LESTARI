@@ -17,6 +17,7 @@ import {
   isSupabaseConfigured,
   signInWithSupabase,
   signOutFromSupabase,
+  signUpWithSupabase,
   updateSupabasePassword,
 } from '../lib/supabase';
 import {
@@ -449,47 +450,101 @@ export function LestariProvider({ children: reactChildren }) {
   };
 
   const login = async ({ email, password, roleTab }) => {
-    // Jika Supabase dikonfigurasi, coba autentikasi nyata terlebih dahulu
+    const normalizedEmail = (email || '').trim().toLowerCase();
+    const matchedLocal = users.find((u) => u.email.toLowerCase() === normalizedEmail);
+
+    // 1. Jika Supabase dikonfigurasi, coba autentikasi Supabase Auth terlebih dahulu
     if (isSupabaseConfigured) {
-      const { user, error } = await signInWithSupabase(email, password);
-      if (error) {
-        return { ok: false, error: error.message };
-      }
-      if (user) {
-        const matchedProfile =
-          users.find((u) => u.email.toLowerCase() === email.toLowerCase()) || {
-            id: user.id,
-            name: user.user_metadata?.full_name || email.split('@')[0],
-            email: user.email,
-            role: roleTab === 'petugas' ? 'bidan' : roleTab,
-            roleGroup: roleTab,
-            roleLabel:
-              roleTab === 'admin' ? 'Administrator' : roleTab === 'ibu' ? 'Ibu Balita' : 'Bidan',
-            status: 'Aktif',
-            childId: roleTab === 'ibu' ? 'LST-0001' : undefined,
-          };
+      const { user, error } = await signInWithSupabase(normalizedEmail, password);
+
+      if (!error && user) {
+        if (matchedLocal && matchedLocal.status !== 'Aktif') {
+          await signOutFromSupabase();
+          return { ok: false, error: 'Akun ini sedang dinonaktifkan oleh Bidan / Administrator.' };
+        }
+        const matchedProfile = matchedLocal || {
+          id: user.id,
+          name: user.user_metadata?.full_name || normalizedEmail.split('@')[0],
+          email: user.email,
+          role: roleTab === 'petugas' ? 'bidan' : roleTab,
+          roleGroup: roleTab,
+          roleLabel:
+            roleTab === 'admin' ? 'Administrator' : roleTab === 'ibu' ? 'Ibu Balita' : 'Bidan',
+          status: 'Aktif',
+          childId: roleTab === 'ibu' ? 'LST-0001' : undefined,
+        };
         setCurrentUser(matchedProfile);
         appendLog('Login Supabase', `Masuk sebagai ${matchedProfile.roleLabel}`, matchedProfile.name);
         return { ok: true, user: matchedProfile };
       }
-    }
 
-    // Mode Simulasi lokal — memvalidasi kecocokan email, role, status akun, dan kata sandi
-    const normalizedEmail = (email || '').trim().toLowerCase();
-    const matched = users.find((u) => u.email.toLowerCase() === normalizedEmail);
+      // Jika akun belum ada di Supabase Auth tetapi terdaftar di direktori pengguna LESTARI (dibuat Admin/Bidan)
+      if (matchedLocal) {
+        if (roleTab && matchedLocal.roleGroup !== roleTab) {
+          const roleName =
+            matchedLocal.roleGroup === 'petugas'
+              ? 'Bidan / Kader'
+              : matchedLocal.roleGroup === 'ibu'
+              ? 'Ibu Balita'
+              : 'Administrator';
+          return {
+            ok: false,
+            error: `Akun ini terdaftar sebagai ${roleName}. Silakan masuk melalui tab peran yang sesuai.`,
+          };
+        }
+        if (matchedLocal.status !== 'Aktif') {
+          return { ok: false, error: 'Akun ini sedang dinonaktifkan oleh Bidan / Administrator.' };
+        }
+        const expectedPassword = matchedLocal.password || 'lestari2026';
+        if (password === expectedPassword) {
+          // Coba sinkronisasi otomatis ke Supabase Auth di latar belakang (non-blocking)
+          signUpWithSupabase(normalizedEmail, password, {
+            full_name: matchedLocal.name,
+            role: matchedLocal.role,
+          }).catch(() => {});
 
-    if (!matched) {
+          setCurrentUser(matchedLocal);
+          appendLog(
+            'Login Sistem',
+            `Masuk ke panel ${matchedLocal.roleLabel} (${matchedLocal.email})`,
+            matchedLocal.name
+          );
+          return { ok: true, user: matchedLocal };
+        }
+        return {
+          ok: false,
+          error: 'Kata sandi salah. Periksa kembali atau minta Reset Sandi kepada Bidan / Administrator.',
+        };
+      }
+
+      const rawMsg = String(error?.message || '');
+      if (rawMsg.toLowerCase().includes('email not confirmed')) {
+        return {
+          ok: false,
+          error:
+            'Email belum dikonfirmasi di Supabase. Buka Supabase → Authentication → Users lalu aktifkan / centang Auto Confirm User.',
+        };
+      }
       return {
         ok: false,
-        error: 'Email atau username belum terdaftar. Minta Administrator membuatkan akun terlebih dahulu.',
+        error:
+          'Email atau kata sandi salah. Pastikan akun sudah terdaftar di Supabase Authentication (centang Auto Confirm User) atau dibuat melalui menu Kelola Pengguna.',
       };
     }
 
-    if (roleTab && matched.roleGroup !== roleTab) {
+    // 2. Mode Simulasi lokal (saat Supabase belum diisi di .env)
+    if (!matchedLocal) {
+      return {
+        ok: false,
+        error: 'Email atau username belum terdaftar. Minta Bidan / Administrator membuatkan akun terlebih dahulu.',
+      };
+    }
+
+    if (roleTab && matchedLocal.roleGroup !== roleTab) {
       const roleName =
-        matched.roleGroup === 'petugas'
+        matchedLocal.roleGroup === 'petugas'
           ? 'Bidan / Kader'
-          : matched.roleGroup === 'ibu'
+          : matchedLocal.roleGroup === 'ibu'
           ? 'Ibu Balita'
           : 'Administrator';
       return {
@@ -498,21 +553,21 @@ export function LestariProvider({ children: reactChildren }) {
       };
     }
 
-    if (matched.status !== 'Aktif') {
-      return { ok: false, error: 'Akun ini sedang dinonaktifkan oleh Administrator.' };
+    if (matchedLocal.status !== 'Aktif') {
+      return { ok: false, error: 'Akun ini sedang dinonaktifkan oleh Bidan / Administrator.' };
     }
 
-    const expectedPassword = matched.password || 'lestari2026';
+    const expectedPassword = matchedLocal.password || 'lestari2026';
     if (password !== expectedPassword) {
       return {
         ok: false,
-        error: 'Kata sandi salah. Periksa kembali atau minta Reset Sandi kepada Administrator.',
+        error: 'Kata sandi salah. Periksa kembali atau minta Reset Sandi kepada Bidan / Administrator.',
       };
     }
 
-    setCurrentUser(matched);
-    appendLog('Login Sistem', `Masuk ke panel ${matched.roleLabel} (${matched.email})`, matched.name);
-    return { ok: true, user: matched };
+    setCurrentUser(matchedLocal);
+    appendLog('Login Sistem', `Masuk ke panel ${matchedLocal.roleLabel} (${matchedLocal.email})`, matchedLocal.name);
+    return { ok: true, user: matchedLocal };
   };
 
   const unlockAdminAccess = () => {

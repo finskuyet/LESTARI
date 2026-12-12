@@ -35,6 +35,20 @@ export async function signInWithSupabase(email, password) {
   return { mode: 'supabase', user: data?.user ?? null, error };
 }
 
+export async function signUpWithSupabase(email, password, metadata = {}) {
+  if (!supabase) {
+    return { mode: 'simulation', user: null, error: null };
+  }
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      data: metadata,
+    },
+  });
+  return { mode: 'supabase', user: data?.user ?? null, error };
+}
+
 export async function signOutFromSupabase() {
   if (!supabase) return { error: null };
   return supabase.auth.signOut();
