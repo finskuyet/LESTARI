@@ -366,11 +366,19 @@ export function MonitoringIoTWhatsAppPage({ shell = 'petugas' }) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {[...waMessages]
-                  .filter((m) => (channelFilter === 'all' ? true : m.channel === channelFilter))
-                  .reverse()
-                  .slice(0, 8)
-                  .map((m) => {
+                {waMessages.filter((m) => (channelFilter === 'all' ? true : m.channel === channelFilter))
+                  .length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="px-md py-xl text-center text-body-md text-text-secondary">
+                      Belum ada riwayat pesan WhatsApp.
+                    </td>
+                  </tr>
+                ) : (
+                  [...waMessages]
+                    .filter((m) => (channelFilter === 'all' ? true : m.channel === channelFilter))
+                    .reverse()
+                    .slice(0, 8)
+                    .map((m) => {
                     const isGroup = m.channel === 'group';
                     const waLink =
                       !isGroup && m.phone && /\d{9,}/.test(m.phone)
@@ -424,7 +432,8 @@ export function MonitoringIoTWhatsAppPage({ shell = 'petugas' }) {
                         </td>
                       </tr>
                     );
-                  })}
+                  })
+                )}
               </tbody>
             </table>
           </div>

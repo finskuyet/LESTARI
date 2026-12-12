@@ -41,7 +41,7 @@ export function PemeriksaanScanPage({ defaultOpenScanner = false }) {
   const [selectedChildId, setSelectedChildId] = useState(initialChildId);
 
   const selectedChild = useMemo(
-    () => toddlers.find((c) => c.id === selectedChildId) || toddlers[0],
+    () => toddlers.find((c) => c.id === selectedChildId) || toddlers[0] || null,
     [toddlers, selectedChildId]
   );
 
@@ -77,12 +77,12 @@ export function PemeriksaanScanPage({ defaultOpenScanner = false }) {
   const qrScannerRef = useRef(null);
 
   // Measurement state
-  const [weightKg, setWeightKg] = useState(selectedChild.lastWeightKg || 10.2);
-  const [heightCm, setHeightCm] = useState(selectedChild.lastHeightCm || 78.0);
-  const [headCircCm, setHeadCircCm] = useState(selectedChild.lastHeadCircCm || 45.5);
-  const [waistCircCm, setWaistCircCm] = useState(selectedChild.lastWaistCircCm || 44.0);
-  const [vaccineStatus, setVaccineStatus] = useState(selectedChild.vaccineStatus || 'Belum');
-  const [vaccineNotes, setVaccineNotes] = useState(selectedChild.vaccineNotes || '');
+  const [weightKg, setWeightKg] = useState(selectedChild?.lastWeightKg || 0);
+  const [heightCm, setHeightCm] = useState(selectedChild?.lastHeightCm || 0);
+  const [headCircCm, setHeadCircCm] = useState(selectedChild?.lastHeadCircCm || 0);
+  const [waistCircCm, setWaistCircCm] = useState(selectedChild?.lastWaistCircCm || 0);
+  const [vaccineStatus, setVaccineStatus] = useState(selectedChild?.vaccineStatus || 'Belum');
+  const [vaccineNotes, setVaccineNotes] = useState(selectedChild?.vaccineNotes || '');
   const [iotStatus, setIotStatus] = useState('received'); // idle | measuring | received | validated
   const [iotJustUpdated, setIotJustUpdated] = useState(false);
   const [iotMessage, setIotMessage] = useState('');
@@ -348,6 +348,7 @@ export function PemeriksaanScanPage({ defaultOpenScanner = false }) {
   };
 
   const handleStartIoTMeasurement = () => {
+    if (!selectedChild) return;
     if (iotTimerRef.current) {
       clearTimeout(iotTimerRef.current);
     }
@@ -362,8 +363,8 @@ export function PemeriksaanScanPage({ defaultOpenScanner = false }) {
     }
 
     iotTimerRef.current = setTimeout(() => {
-      const baseW = Number(selectedChild.lastWeightKg) || 10.0;
-      const baseH = Number(selectedChild.lastHeightCm) || 77.5;
+      const baseW = Number(selectedChild?.lastWeightKg) || 10.0;
+      const baseH = Number(selectedChild?.lastHeightCm) || 77.5;
       // Variasi kecil realistis agar pengukuran ulang terlihat memperbarui nilai sensor simulasi
       const deltaW = Number((0.1 + Math.random() * 0.25).toFixed(1));
       const deltaH = Number((0.2 + Math.random() * 0.4).toFixed(1));
@@ -382,13 +383,14 @@ export function PemeriksaanScanPage({ defaultOpenScanner = false }) {
   };
 
   const handleResetMeasurement = () => {
+    if (!selectedChild) return;
     if (iotTimerRef.current) {
       clearTimeout(iotTimerRef.current);
     }
-    setWeightKg(selectedChild.lastWeightKg || 10.2);
-    setHeightCm(selectedChild.lastHeightCm || 78.0);
-    setHeadCircCm(selectedChild.lastHeadCircCm || 45.5);
-    setWaistCircCm(selectedChild.lastWaistCircCm || 44.0);
+    setWeightKg(selectedChild.lastWeightKg || 0);
+    setHeightCm(selectedChild.lastHeightCm || 0);
+    setHeadCircCm(selectedChild.lastHeadCircCm || 0);
+    setWaistCircCm(selectedChild.lastWaistCircCm || 0);
     setVaccineStatus(selectedChild.vaccineStatus || 'Belum');
     setVaccineNotes(selectedChild.vaccineNotes || '');
     setIotStatus('idle');
@@ -398,6 +400,7 @@ export function PemeriksaanScanPage({ defaultOpenScanner = false }) {
   };
 
   const handleSaveTemporary = () => {
+    if (!selectedChild) return;
     submitMeasurement({
       childId: selectedChild.id,
       weightKg: Number(weightKg),
@@ -415,6 +418,7 @@ export function PemeriksaanScanPage({ defaultOpenScanner = false }) {
   };
 
   const handleValidateAndSend = () => {
+    if (!selectedChild) return;
     submitMeasurement({
       childId: selectedChild.id,
       weightKg: Number(weightKg),
@@ -434,14 +438,14 @@ export function PemeriksaanScanPage({ defaultOpenScanner = false }) {
   };
 
   const indices = useMemo(
-    () => simulateAnthropometryIndices(Number(weightKg), Number(heightCm), selectedChild.ageMonths),
-    [weightKg, heightCm, selectedChild.ageMonths]
+    () => simulateAnthropometryIndices(Number(weightKg), Number(heightCm), selectedChild?.ageMonths || 12),
+    [weightKg, heightCm, selectedChild?.ageMonths]
   );
 
-  const deltaWeight = selectedChild.prevWeightKg
+  const deltaWeight = selectedChild?.prevWeightKg
     ? Number((weightKg - selectedChild.prevWeightKg).toFixed(1))
     : null;
-  const deltaHeight = selectedChild.prevHeightCm
+  const deltaHeight = selectedChild?.prevHeightCm
     ? Number((heightCm - selectedChild.prevHeightCm).toFixed(1))
     : null;
 
@@ -469,6 +473,35 @@ export function PemeriksaanScanPage({ defaultOpenScanner = false }) {
       )}
 
       {/* Top Row: Identitas Balita (via NFC/QR) & Status Perangkat IoT */}
+      {!selectedChild ? (
+        <section className="bg-surface border border-border rounded-card p-2xl shadow-sm text-center flex flex-col items-center gap-md">
+          <h2 className="font-headline text-headline-sm text-text-primary">Belum Ada Data Balita Terdaftar</h2>
+          <p className="text-body-md text-text-secondary max-w-lg">
+            Tambahkan data balita terlebih dahulu di menu <strong>Data Balita</strong>, atau langsung tekan <strong>Scan Kartu KMS Baru</strong> untuk mendaftarkan balita pertama lewat tap kartu NFC/QR.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-md pt-xs">
+            <Link
+              to="/petugas/balita"
+              className="inline-flex items-center gap-sm h-[44px] px-xl rounded bg-primary-dark text-on-primary-dark font-label text-label-sm hover:opacity-90"
+            >
+              <span>Tambah Data Balita</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                setScanState('waiting');
+                setScanDetailMsg('');
+                setScannerOpen(true);
+              }}
+              className="inline-flex items-center gap-xs h-[44px] px-lg rounded bg-soft-mint border border-border text-primary-dark font-label text-label-sm hover:bg-primary-light"
+            >
+              <ScanLine className="w-4 h-4" aria-hidden="true" />
+              <span>Scan Kartu KMS Baru</span>
+            </button>
+          </div>
+        </section>
+      ) : (
+      <>
       <section id="scan-kms" className="grid grid-cols-1 lg:grid-cols-12 gap-xl">
         {/* Smart KMS NFC/QR Reader Card */}
         <article className="lg:col-span-7 bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col justify-between gap-lg">
@@ -917,6 +950,8 @@ export function PemeriksaanScanPage({ defaultOpenScanner = false }) {
           </button>
         </div>
       </section>
+      </>
+      )}
 
       {/* Modal Scan Kartu KMS (NFC Fisik HP Android & Kamera QR Semua HP) */}
       <Modal
@@ -1053,14 +1088,14 @@ export function PemeriksaanScanPage({ defaultOpenScanner = false }) {
                 {scanDetailMsg && <p className="text-caption text-text-secondary">{scanDetailMsg}</p>}
               </>
             )}
-            {scanState === 'found' && (
+            {scanState === 'found' && selectedChild && (
               <>
                 <CheckCircle2 className="w-9 h-9 text-primary-dark" />
                 <p className="font-label text-label-lg text-on-success-container">
-                  Kartu Ditemukan: {selectedChild.name} ({selectedChild.id})
+                  Kartu Ditemukan: {selectedChild?.name} ({selectedChild?.id})
                 </p>
                 <p className="text-caption text-text-secondary">
-                  {scanDetailMsg || `Token: ${selectedChild.kmsToken} · Ibu: ${selectedChild.motherName}`}
+                  {scanDetailMsg || `Token: ${selectedChild?.kmsToken} · Ibu: ${selectedChild?.motherName}`}
                 </p>
               </>
             )}

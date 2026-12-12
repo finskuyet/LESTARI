@@ -32,7 +32,7 @@ import {
   pushDataToGoogleSheets,
 } from '../lib/googleSheetsSync';
 
-const STORAGE_KEY = 'lestari_app_state_v1';
+const STORAGE_KEY = 'lestari_app_state_v2';
 const ADMIN_UNLOCK_KEY = 'lestari_admin_unlocked';
 const THEME_STORAGE_KEY = 'lestari_theme_v1';
 
@@ -187,7 +187,7 @@ export function LestariProvider({ children: reactChildren }) {
           : 'private'),
     }));
   });
-  const [waSentCount, setWaSentCount] = useState(saved?.waSentCount ?? 114);
+  const [waSentCount, setWaSentCount] = useState(saved?.waSentCount ?? 0);
   const [activityLogs, setActivityLogs] = useState(saved?.activityLogs ?? INITIAL_ACTIVITY_LOGS);
   const [notifications, setNotifications] = useState(saved?.notifications ?? INITIAL_NOTIFICATIONS);
 
@@ -600,7 +600,11 @@ export function LestariProvider({ children: reactChildren }) {
   };
 
   const addToddler = (payload) => {
-    const nextNum = toddlers.length + 30;
+    const maxNum = toddlers.reduce((max, item) => {
+      const match = String(item.id || '').match(/(\d+)$/);
+      return match ? Math.max(max, parseInt(match[1], 10)) : max;
+    }, 0);
+    const nextNum = maxNum + 1;
     const newId = `LST-${String(nextNum).padStart(4, '0')}`;
     const initials = payload.name
       .split(' ')
@@ -609,10 +613,10 @@ export function LestariProvider({ children: reactChildren }) {
       .slice(0, 2)
       .toUpperCase();
 
-    const birth = payload.birthDate ? new Date(payload.birthDate) : new Date('2025-05-01');
+    const birth = payload.birthDate ? new Date(payload.birthDate) : new Date();
     const months = Math.max(
-      1,
-      Math.round((new Date('2026-12-11').getTime() - birth.getTime()) / (1000 * 60 * 60 * 24 * 30.4))
+      0,
+      Math.round((Date.now() - birth.getTime()) / (1000 * 60 * 60 * 24 * 30.4))
     );
 
     const formattedDate = birth.toLocaleDateString('id-ID', {

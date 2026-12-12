@@ -560,7 +560,7 @@ export function DataBalitaPage({ shell = 'petugas' }) {
 
         <div className="px-xl py-md border-t border-border flex flex-wrap items-center justify-between gap-md bg-surface">
           <span className="text-caption text-text-secondary">
-            Menampilkan {paginated.length} dari {filtered.length} balita (total terdaftar simulasi: {137 + toddlers.length})
+            Menampilkan {paginated.length} dari {filtered.length} balita terdaftar
           </span>
           <div className="flex items-center gap-sm">
             <button

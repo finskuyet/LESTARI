@@ -56,9 +56,18 @@ export function LaporanNotifikasiPage() {
     }
   };
 
+  const checkedCount = toddlers.filter((t) => t.lastWeightKg != null || t.lastHeightCm != null).length;
+  const uncheckedCount = Math.max(0, toddlers.length - checkedCount);
+  const monitorCount = toddlers.filter((t) => t.status === 'Perlu Pemantauan').length;
+  const followUpCount = toddlers.filter((t) => t.status === 'Perlu Tindak Lanjut').length;
+
   const handleSendReminder = () => {
     broadcastWhatsAppSimulation('personal');
-    showToast('Pengingat WhatsApp pribadi berhasil disimulasikan untuk 24 orang tua belum hadir.');
+    showToast(
+      uncheckedCount > 0
+        ? `Pengingat WhatsApp pribadi berhasil disimulasikan untuk ${uncheckedCount} orang tua belum hadir.`
+        : 'Belum ada balita yang belum diperiksa saat ini.'
+    );
   };
 
   const handleSaveSchedule = (e) => {
@@ -131,7 +140,7 @@ export function LaporanNotifikasiPage() {
                 Monitoring Kehadiran Desember 2026
               </h2>
               <p className="text-caption text-text-secondary">
-                24 balita belum hadir pada jadwal bulan ini
+                {uncheckedCount} balita belum hadir pada jadwal bulan ini
               </p>
             </div>
             <button
@@ -147,19 +156,19 @@ export function LaporanNotifikasiPage() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-md">
             <div className="bg-soft-mint border border-border rounded p-md">
               <p className="text-caption text-text-secondary">Sudah Diperiksa</p>
-              <p className="font-headline text-headline-md text-on-success-container tabular-nums">118</p>
+              <p className="font-headline text-headline-md text-on-success-container tabular-nums">{checkedCount}</p>
             </div>
             <div className="bg-background border border-border rounded p-md">
               <p className="text-caption text-text-secondary">Belum Diperiksa</p>
-              <p className="font-headline text-headline-md text-text-primary tabular-nums">24</p>
+              <p className="font-headline text-headline-md text-text-primary tabular-nums">{uncheckedCount}</p>
             </div>
             <div className="bg-warning-container border border-border rounded p-md">
-              <p className="text-caption text-on-warning-container">Terlambat</p>
-              <p className="font-headline text-headline-md text-on-warning-container tabular-nums">9</p>
+              <p className="text-caption text-on-warning-container">Perlu Pantau</p>
+              <p className="font-headline text-headline-md text-on-warning-container tabular-nums">{monitorCount}</p>
             </div>
             <div className="bg-danger-container border border-border rounded p-md">
               <p className="text-caption text-on-danger-container">Tindak Lanjut</p>
-              <p className="font-headline text-headline-md text-on-danger-container tabular-nums">5</p>
+              <p className="font-headline text-headline-md text-on-danger-container tabular-nums">{followUpCount}</p>
             </div>
           </div>
         </article>
@@ -267,23 +276,29 @@ export function LaporanNotifikasiPage() {
       {/* Pusat Notifikasi Sistem */}
       <section className="bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col gap-lg">
         <h2 className="font-title text-title-lg text-text-primary">Pusat Notifikasi Petugas</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-md">
-          {notifications.map((n) => {
-            const Icon = getNotifIcon(n.icon);
-            return (
-              <div
-                key={n.id}
-                className={`border border-border rounded p-lg flex items-start gap-md ${getNotifBg(n.tone)}`}
-              >
-                <Icon className="w-5 h-5 shrink-0 mt-xs" aria-hidden="true" />
-                <div>
-                  <p className="font-label text-label-lg text-text-primary">{n.title}</p>
-                  <p className="text-caption text-text-secondary">{n.desc}</p>
+        {notifications.length === 0 ? (
+          <p className="text-body-md text-text-secondary py-lg text-center">
+            Belum ada notifikasi baru. Notifikasi otomatis muncul saat ada pemeriksaan atau validasi baru.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-md">
+            {notifications.map((n) => {
+              const Icon = getNotifIcon(n.icon);
+              return (
+                <div
+                  key={n.id}
+                  className={`border border-border rounded p-lg flex items-start gap-md ${getNotifBg(n.tone)}`}
+                >
+                  <Icon className="w-5 h-5 shrink-0 mt-xs" aria-hidden="true" />
+                  <div>
+                    <p className="font-label text-label-lg text-text-primary">{n.title}</p>
+                    <p className="text-caption text-text-secondary">{n.desc}</p>
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       {/* Modal Atur Jadwal */}

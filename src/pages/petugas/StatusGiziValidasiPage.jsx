@@ -146,35 +146,44 @@ export function StatusGiziValidasiPage() {
       {/* Queue Selector */}
       <section className="flex flex-col gap-sm">
         <h2 className="font-label text-label-lg text-text-secondary">Antrean Data Pemeriksaan</h2>
-        <div className="flex items-center gap-sm overflow-x-auto pb-xs">
-          {checkups.map((item) => {
-            const active = item.id === activeCheckup?.id;
-            const badge = getMonitoringStatusBadge(item.status);
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  setSelectedId(item.id);
-                  setBanner('');
-                }}
-                className={`px-lg py-sm rounded-card border text-left flex items-center gap-sm shrink-0 transition-colors ${
-                  active
-                    ? 'bg-primary-light border-primary text-on-primary-light'
-                    : 'bg-surface border-border text-text-primary hover:bg-soft-mint'
-                }`}
-              >
-                <div>
-                  <p className="font-label text-label-sm font-semibold">{item.childName}</p>
-                  <p className="text-caption text-text-secondary">{item.source}</p>
-                </div>
-                <StatusBadge tone={badge.tone} icon={badge.icon}>
-                  {item.status}
-                </StatusBadge>
-              </button>
-            );
-          })}
-        </div>
+        {checkups.length === 0 ? (
+          <div className="bg-surface border border-border rounded-card p-2xl text-center flex flex-col items-center gap-sm">
+            <p className="font-title text-title-md text-text-primary">Belum Ada Antrean Validasi</p>
+            <p className="text-body-md text-text-secondary">
+              Data pemeriksaan baru dari menu Pemeriksaan &amp; Scan KMS atau Web-CV Ibu akan otomatis muncul di sini untuk divalidasi Bidan.
+            </p>
+          </div>
+        ) : (
+          <div className="flex items-center gap-sm overflow-x-auto pb-xs">
+            {checkups.map((item) => {
+              const active = item.id === activeCheckup?.id;
+              const badge = getMonitoringStatusBadge(item.status);
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedId(item.id);
+                    setBanner('');
+                  }}
+                  className={`px-lg py-sm rounded-card border text-left flex items-center gap-sm shrink-0 transition-colors ${
+                    active
+                      ? 'bg-primary-light border-primary text-on-primary-light'
+                      : 'bg-surface border-border text-text-primary hover:bg-soft-mint'
+                  }`}
+                >
+                  <div>
+                    <p className="font-label text-label-sm font-semibold">{item.childName}</p>
+                    <p className="text-caption text-text-secondary">{item.source}</p>
+                  </div>
+                  <StatusBadge tone={badge.tone} icon={badge.icon}>
+                    {item.status}
+                  </StatusBadge>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       {activeCheckup && (

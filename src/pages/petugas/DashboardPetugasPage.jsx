@@ -22,23 +22,42 @@ import { useLestari } from '../../context/LestariContext';
 import { MONTHLY_CHECKUPS_CHART, formatIndonesianNumber } from '../../data/mockData';
 import { StatusBadge, getMonitoringStatusBadge } from '../../components/ui/Badge';
 
-const PERIODS = [
-  { key: 'bulan', label: 'Bulan Ini', checked: 118, coverage: '83,1% cakupan Desember 2026', unchecked: 24 },
-  { key: 'hari', label: 'Hari Ini', checked: 14, coverage: 'Sesi Posyandu pagi (08.00–11.30)', unchecked: 24 },
-  { key: 'minggu', label: 'Minggu Ini', checked: 42, coverage: '29,5% dari total balita terdaftar', unchecked: 24 },
-  { key: 'rentang', label: 'Rentang Tanggal', checked: 142, coverage: 'Akumulasi Juli – Desember 2026', unchecked: 0 },
+const PERIOD_TABS = [
+  { key: 'bulan', label: 'Bulan Ini' },
+  { key: 'hari', label: 'Hari Ini' },
+  { key: 'minggu', label: 'Minggu Ini' },
+  { key: 'rentang', label: 'Semua Data' },
 ];
 
 export function DashboardPetugasPage() {
   const [activePeriod, setActivePeriod] = useState('bulan');
   const { toddlers, checkups, pendingValidationsCount } = useLestari();
 
-  const periodData = PERIODS.find((p) => p.key === activePeriod) || PERIODS[0];
+  const activePeriodLabel =
+    PERIOD_TABS.find((p) => p.key === activePeriod)?.label || 'Bulan Ini';
 
-  const totalRegistered = 137 + toddlers.length; // 142 default with 5 detailed records
-  const followUpCount = useMemo(
-    () => 4 + toddlers.filter((t) => t.status === 'Perlu Tindak Lanjut').length,
-    [toddlers]
+  const totalRegistered = toddlers.length;
+  const checkedCount = toddlers.filter(
+    (t) => t.lastWeightKg != null || t.lastHeightCm != null
+  ).length;
+  const uncheckedCount = Math.max(0, totalRegistered - checkedCount);
+  const coveragePct =
+    totalRegistered > 0 ? ((checkedCount / totalRegistered) * 100).toFixed(1).replace('.', ',') : '0';
+
+  const normalCount = toddlers.filter((t) => t.status === 'Normal').length;
+  const monitorCount = toddlers.filter((t) => t.status === 'Perlu Pemantauan').length;
+  const followUpCount = toddlers.filter((t) => t.status === 'Perlu Tindak Lanjut').length;
+
+  const normalPct = totalRegistered > 0 ? Math.round((normalCount / totalRegistered) * 100) : 0;
+  const monitorPct = totalRegistered > 0 ? Math.round((monitorCount / totalRegistered) * 100) : 0;
+  const followUpPct = totalRegistered > 0 ? Math.round((followUpCount / totalRegistered) * 100) : 0;
+
+  const monthlyChartData = useMemo(
+    () =>
+      MONTHLY_CHECKUPS_CHART.map((entry) =>
+        entry.month === 'Des' ? { ...entry, count: checkups.length } : entry
+      ),
+    [checkups.length]
   );
 
   const webCvPending = checkups.filter(
@@ -51,7 +70,7 @@ export function DashboardPetugasPage() {
       {/* Period Filter & Quick Action */}
       <div className="flex flex-wrap items-center justify-between gap-md">
         <div className="flex flex-wrap items-center gap-sm">
-          {PERIODS.map((p) => {
+          {PERIOD_TABS.map((p) => {
             const active = activePeriod === p.key;
             return (
               <button
@@ -94,15 +113,17 @@ export function DashboardPetugasPage() {
 
         <article className="bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col gap-sm">
           <div className="flex items-center justify-between">
-            <span className="text-body-md text-text-secondary">Diperiksa ({periodData.label})</span>
+            <span className="text-body-md text-text-secondary">Diperiksa ({activePeriodLabel})</span>
             <div className="w-9 h-9 rounded bg-success-container text-on-success-container flex items-center justify-center">
               <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
             </div>
           </div>
           <p className="font-headline text-headline-lg text-text-primary tabular-nums">
-            {periodData.checked}
+            {checkedCount}
           </p>
-          <span className="text-caption text-on-success-container">{periodData.coverage}</span>
+          <span className="text-caption text-on-success-container">
+            {totalRegistered > 0 ? `${coveragePct}% dari balita terdaftar` : 'Belum ada data pemeriksaan'}
+          </span>
         </article>
 
         <article className="bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col gap-sm">
@@ -129,7 +150,7 @@ export function DashboardPetugasPage() {
           </div>
           <p className="font-headline text-headline-lg text-text-primary tabular-nums">{followUpCount}</p>
           <span className="text-caption text-on-danger-container">
-            {periodData.unchecked} balita belum diperiksa
+            {uncheckedCount} balita belum diperiksa
           </span>
         </article>
       </section>
@@ -148,7 +169,7 @@ export function DashboardPetugasPage() {
           </div>
           <div className="h-[200px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={MONTHLY_CHECKUPS_CHART} margin={{ top: 12, right: 8, left: -20, bottom: 0 }}>
+              <BarChart data={monthlyChartData} margin={{ top: 12, right: 8, left: -20, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5EBE7" />
                 <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#67756D' }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 12, fill: '#67756D' }} axisLine={false} tickLine={false} />
@@ -162,7 +183,7 @@ export function DashboardPetugasPage() {
                   formatter={(value) => [`${value} balita`, 'Diperiksa']}
                 />
                 <Bar dataKey="count" radius={[6, 6, 0, 0]} maxBarSize={42}>
-                  {MONTHLY_CHECKUPS_CHART.map((entry) => (
+                  {monthlyChartData.map((entry) => (
                     <Cell
                       key={entry.month}
                       fill={entry.month === 'Des' ? '#17634D' : '#E8F5EE'}
@@ -193,11 +214,11 @@ export function DashboardPetugasPage() {
                   Normal
                 </span>
                 <span className="font-label text-label-lg text-text-primary tabular-nums">
-                  121 balita (85%)
+                  {normalCount} balita ({normalPct}%)
                 </span>
               </div>
               <div className="w-full h-2.5 rounded-full bg-background overflow-hidden">
-                <div className="h-full bg-primary-dark rounded-full w-[85%]" />
+                <div className="h-full bg-primary-dark rounded-full transition-all" style={{ width: `${normalPct}%` }} />
               </div>
             </div>
 
@@ -208,11 +229,11 @@ export function DashboardPetugasPage() {
                   Waspada / Perlu Pemantauan
                 </span>
                 <span className="font-label text-label-lg text-text-primary tabular-nums">
-                  16 balita (11%)
+                  {monitorCount} balita ({monitorPct}%)
                 </span>
               </div>
               <div className="w-full h-2.5 rounded-full bg-background overflow-hidden">
-                <div className="h-full bg-warning rounded-full w-[11%]" />
+                <div className="h-full bg-warning rounded-full transition-all" style={{ width: `${monitorPct}%` }} />
               </div>
             </div>
 
@@ -223,11 +244,11 @@ export function DashboardPetugasPage() {
                   Perlu Tindak Lanjut
                 </span>
                 <span className="font-label text-label-lg text-text-primary tabular-nums">
-                  {followUpCount} balita (4%)
+                  {followUpCount} balita ({followUpPct}%)
                 </span>
               </div>
               <div className="w-full h-2.5 rounded-full bg-background overflow-hidden">
-                <div className="h-full bg-danger rounded-full w-[4%]" />
+                <div className="h-full bg-danger rounded-full transition-all" style={{ width: `${followUpPct}%` }} />
               </div>
             </div>
           </div>
@@ -278,7 +299,14 @@ export function DashboardPetugasPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border bg-surface">
-                {checkups.slice(0, 6).map((item) => {
+                {checkups.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="px-lg py-2xl text-center text-body-md text-text-secondary">
+                      Belum ada data pemeriksaan. Tambahkan data balita terlebih dahulu lalu mulai pemeriksaan.
+                    </td>
+                  </tr>
+                ) : (
+                  checkups.slice(0, 6).map((item) => {
                   const badge = getMonitoringStatusBadge(item.status);
                   const needsAction =
                     item.status === 'Menunggu Validasi' || item.status === 'Perlu Validasi Posyandu';
@@ -321,7 +349,8 @@ export function DashboardPetugasPage() {
                       </td>
                     </tr>
                   );
-                })}
+                })
+                )}
               </tbody>
             </table>
           </div>

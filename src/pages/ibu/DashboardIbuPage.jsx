@@ -21,9 +21,9 @@ export function DashboardIbuPage() {
 
   // RBAC: Ibu hanya melihat anak yang terhubung dengan akunnya
   const child =
-    toddlers.find((t) => t.id === (currentUser?.childId || 'LST-0001')) || toddlers[0];
+    toddlers.find((t) => t.id === (currentUser?.childId || '')) || toddlers[0] || null;
 
-  const motherFirstName = (currentUser?.name || 'Ibu Siti Rahma').replace(/^Ibu\s+/i, '').split(' ')[0];
+  const motherFirstName = (currentUser?.name || 'Orang Tua').replace(/^Ibu\s+/i, '').split(' ')[0];
 
   return (
     <IbuLayout title="LESTARI" subtitle="Posyandu Lestari">
@@ -38,6 +38,16 @@ export function DashboardIbuPage() {
       </section>
 
       {/* Child Profile Card */}
+      {!child ? (
+        <section className="bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col items-center text-center gap-sm">
+          <h2 className="font-headline text-headline-sm text-text-primary">
+            Belum Ada Data Balita Terdaftar
+          </h2>
+          <p className="text-body-md text-text-secondary">
+            Data balita Anda belum diinput oleh Bidan/Kader Posyandu Lestari. Setelah didaftarkan dan diperiksa, hasil pengukuran serta grafik pertumbuhan akan otomatis tampil di sini.
+          </p>
+        </section>
+      ) : (
       <section className="bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col gap-lg">
         <div className="flex items-center gap-lg">
           <img
@@ -121,6 +131,7 @@ export function DashboardIbuPage() {
           </span>
         </div>
       </section>
+      )}
 
       {/* Next Posyandu Schedule Card */}
       <section className="bg-primary-light border border-border rounded-card p-xl flex items-start gap-md">
@@ -152,7 +163,7 @@ export function DashboardIbuPage() {
               <div>
                 <p className="font-label text-label-lg text-text-primary">Lihat Grafik Pertumbuhan</p>
                 <p className="text-caption text-text-secondary">
-                  Berat &amp; tinggi badan {child.name.split(' ')[0]} dari bulan ke bulan
+                  Berat &amp; tinggi badan {child ? child.name.split(' ')[0] : 'si kecil'} dari bulan ke bulan
                 </p>
               </div>
             </div>

@@ -20,10 +20,12 @@ export function DashboardAdminPage() {
   const [createdCredential, setCreatedCredential] = useState(null);
   const [copied, setCopied] = useState(false);
 
-  const activeKmsCount = 133 + toddlers.filter((t) => t.kmsActive).length;
-  const totalUsers = 164 + users.length;
-  const totalToddlers = 137 + toddlers.length;
-  const activeOfficers = 10 + users.filter((u) => u.role === 'bidan' || u.role === 'kader').length;
+  const activeKmsCount = toddlers.filter((t) => t.kmsActive).length;
+  const totalUsers = users.length;
+  const totalToddlers = toddlers.length;
+  const bidanCount = users.filter((u) => u.role === 'bidan' && u.status === 'Aktif').length;
+  const kaderCount = users.filter((u) => u.role === 'kader' && u.status === 'Aktif').length;
+  const activeOfficers = bidanCount + kaderCount;
 
   const openInviteModal = () => {
     setInviteForm({
@@ -135,7 +137,9 @@ export function DashboardAdminPage() {
         <article className="bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col gap-sm">
           <span className="text-body-md text-text-secondary">Total Petugas Aktif</span>
           <p className="font-headline text-headline-lg text-text-primary tabular-nums">{activeOfficers}</p>
-          <span className="text-caption text-text-secondary">2 Bidan · 10 Kader Posyandu</span>
+          <span className="text-caption text-text-secondary">
+            {bidanCount} Bidan · {kaderCount} Kader Posyandu
+          </span>
         </article>
         <article className="bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col gap-sm">
           <span className="text-body-md text-text-secondary">Kartu KMS Pintar Aktif</span>
@@ -210,18 +214,26 @@ export function DashboardAdminPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border bg-surface">
-                {activityLogs.slice(0, 8).map((log) => (
-                  <tr key={log.id} className="hover:bg-soft-mint">
-                    <td className="px-lg py-md text-body-md text-text-secondary tabular-nums whitespace-nowrap">
-                      {log.time}
+                {activityLogs.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="px-lg py-2xl text-center text-body-md text-text-secondary">
+                      Belum ada aktivitas yang tercatat.
                     </td>
-                    <td className="px-lg py-md text-body-md font-semibold text-text-primary">
-                      {log.user}
-                    </td>
-                    <td className="px-lg py-md text-body-md text-text-primary">{log.activity}</td>
-                    <td className="px-lg py-md text-body-md text-text-secondary">{log.description}</td>
                   </tr>
-                ))}
+                ) : (
+                  activityLogs.slice(0, 8).map((log) => (
+                    <tr key={log.id} className="hover:bg-soft-mint">
+                      <td className="px-lg py-md text-body-md text-text-secondary tabular-nums whitespace-nowrap">
+                        {log.time}
+                      </td>
+                      <td className="px-lg py-md text-body-md font-semibold text-text-primary">
+                        {log.user}
+                      </td>
+                      <td className="px-lg py-md text-body-md text-text-primary">{log.activity}</td>
+                      <td className="px-lg py-md text-body-md text-text-secondary">{log.description}</td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>

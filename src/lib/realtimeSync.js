@@ -42,7 +42,7 @@ export function createRealtimeSyncManager({ onRemoteState, onDatabaseChange, onS
 
   // Fallback event 'storage' untuk browser yang tidak mendukung BroadcastChannel
   const handleStorageEvent = (e) => {
-    if (e.key !== 'lestari_app_state_v1' || !e.newValue) return;
+    if (e.key !== 'lestari_app_state_v2' || !e.newValue) return;
     try {
       const parsed = JSON.parse(e.newValue);
       if (parsed?._lastSenderId === CLIENT_ID) return;

@@ -21,7 +21,27 @@ export function DetailBalitaPage() {
   const [activeTab, setActiveTab] = useState('grafik');
   const [newNote, setNewNote] = useState('');
 
-  const child = toddlers.find((c) => c.id === id) || toddlers[0];
+  const child = toddlers.find((c) => c.id === id) || toddlers[0] || null;
+
+  if (!child) {
+    return (
+      <PetugasLayout title="Profil & Pertumbuhan Balita">
+        <section className="bg-surface border border-border rounded-card p-2xl shadow-sm text-center flex flex-col items-center gap-md">
+          <h2 className="font-headline text-headline-sm text-text-primary">Belum Ada Data Balita</h2>
+          <p className="text-body-md text-text-secondary max-w-md">
+            Silakan tambahkan data balita terlebih dahulu pada menu Data Balita untuk melihat grafik dan riwayat pertumbuhannya.
+          </p>
+          <Link
+            to="/petugas/balita"
+            className="inline-flex items-center gap-sm h-[44px] px-xl rounded bg-primary-dark text-on-primary-dark font-label text-label-sm hover:opacity-90"
+          >
+            Buka Data Balita
+          </Link>
+        </section>
+      </PetugasLayout>
+    );
+  }
+
   const badge = getMonitoringStatusBadge(child.status);
 
   const handleAddNote = (e) => {

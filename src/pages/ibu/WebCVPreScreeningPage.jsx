@@ -42,7 +42,7 @@ const REFERENCE_PRESETS = [
 export function WebCVPreScreeningPage() {
   const { currentUser, toddlers, submitMeasurement } = useLestari();
   const child =
-    toddlers.find((t) => t.id === (currentUser?.childId || 'LST-0001')) || toddlers[0];
+    toddlers.find((t) => t.id === (currentUser?.childId || '')) || toddlers[0] || null;
 
   const videoRef = useRef(null);
   const streamRef = useRef(null);
@@ -586,6 +586,12 @@ export function WebCVPreScreeningPage() {
 
   const handleSendToPosyandu = () => {
     if (!estimatedCm) return;
+    if (!child) {
+      setAnalysisError(
+        'Belum ada data balita yang terdaftar di sistem. Silakan minta Bidan/Kader mendaftarkan balita Anda terlebih dahulu sebelum mengirim hasil ke Posyandu.'
+      );
+      return;
+    }
     submitMeasurement({
       childId: child.id,
       weightKg: null,
@@ -1202,7 +1208,12 @@ export function WebCVPreScreeningPage() {
           )}
 
           <div className="bg-soft-mint border border-border rounded p-md flex flex-col gap-xs text-caption text-text-secondary">
-            <span>Anak: <strong className="text-text-primary">{child.name} ({child.id})</strong></span>
+            <span>
+              Anak:{' '}
+              <strong className="text-text-primary">
+                {child ? `${child.name} (${child.id})` : 'Belum terdaftar di Posyandu'}
+              </strong>
+            </span>
             <span>Metode Kalibrasi: <strong className="text-text-primary">{calibrationMethod}</strong></span>
             {poseResult?.orientation && (
               <span>Orientasi Tubuh: <strong className="text-text-primary">{poseResult.orientation}</strong></span>

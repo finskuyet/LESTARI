@@ -26,7 +26,7 @@ import { ThemeToggle } from '../components/ui/ThemeToggle';
 export function PetugasLayout({ title, headerRight, headerLeft, children }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [changePassOpen, setChangePassOpen] = useState(false);
-  const { currentUser, logout, pendingValidationsCount } = useLestari();
+  const { currentUser, toddlers, logout, pendingValidationsCount } = useLestari();
   const navigate = useNavigate();
 
   const navItems = [
@@ -34,7 +34,11 @@ export function PetugasLayout({ title, headerRight, headerLeft, children }) {
     { to: '/petugas/balita', label: 'Data Balita', icon: Baby },
     { to: '/petugas/pemeriksaan', label: 'Pemeriksaan & Scan KMS', icon: ClipboardPlus },
     { to: '/petugas/scan-kms', label: 'Scan Kartu KMS', icon: ScanLine },
-    { to: '/petugas/balita/LST-0001', label: 'Riwayat Pertumbuhan', icon: TrendingUp },
+    {
+      to: toddlers[0] ? `/petugas/balita/${toddlers[0].id}` : '/petugas/balita',
+      label: 'Riwayat Pertumbuhan',
+      icon: TrendingUp,
+    },
     {
       to: '/petugas/validasi',
       label: 'Status Gizi & Validasi',

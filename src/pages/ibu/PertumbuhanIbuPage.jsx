@@ -20,7 +20,28 @@ export function PertumbuhanIbuPage() {
   const [downloadedMsg, setDownloadedMsg] = useState('');
 
   const child =
-    toddlers.find((t) => t.id === (currentUser?.childId || 'LST-0001')) || toddlers[0];
+    toddlers.find((t) => t.id === (currentUser?.childId || '')) || toddlers[0] || null;
+
+  if (!child) {
+    return (
+      <IbuLayout title="Pertumbuhan Anak" showBack>
+        <section className="bg-surface border border-border rounded-card p-xl shadow-sm text-center flex flex-col items-center gap-sm">
+          <h2 className="font-headline text-headline-sm text-text-primary">
+            Belum Ada Riwayat Pertumbuhan
+          </h2>
+          <p className="text-body-md text-text-secondary">
+            Data pertumbuhan akan tampil otomatis setelah Bidan/Kader mendaftarkan balita Anda dan memvalidasi hasil pemeriksaan di Posyandu.
+          </p>
+          <Link
+            to="/ibu"
+            className="mt-xs inline-flex items-center justify-center h-[42px] px-xl rounded bg-primary-dark text-on-primary-dark font-label text-label-sm"
+          >
+            Kembali ke Beranda Ibu
+          </Link>
+        </section>
+      </IbuLayout>
+    );
+  }
 
   const weightDiff =
     child.lastWeightKg && child.prevWeightKg
