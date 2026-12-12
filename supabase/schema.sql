@@ -294,12 +294,14 @@ create table if not exists public.lestari_live_state (
 alter table public.lestari_live_state enable row level security;
 
 drop policy if exists "live_state_authenticated_read" on public.lestari_live_state;
-create policy "live_state_authenticated_read" on public.lestari_live_state
-for select to authenticated using (true);
+drop policy if exists "live_state_sync_read" on public.lestari_live_state;
+create policy "live_state_sync_read" on public.lestari_live_state
+for select to anon, authenticated using (true);
 
 drop policy if exists "live_state_authenticated_write" on public.lestari_live_state;
-create policy "live_state_authenticated_write" on public.lestari_live_state
-for all to authenticated using (true) with check (true);
+drop policy if exists "live_state_sync_write" on public.lestari_live_state;
+create policy "live_state_sync_write" on public.lestari_live_state
+for all to anon, authenticated using (true) with check (true);
 
 -- Aktifkan publikasi Supabase Realtime untuk setiap tabel inti secara individual
 do $$ begin alter publication supabase_realtime add table public.children; exception when duplicate_object then null; end $$;

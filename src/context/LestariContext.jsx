@@ -15,6 +15,7 @@ import {
 } from '../data/mockData';
 import {
   isSupabaseConfigured,
+  registerUserInSupabase,
   signInWithSupabase,
   signOutFromSupabase,
   signUpWithSupabase,
@@ -451,13 +452,24 @@ export function LestariProvider({ children: reactChildren }) {
 
   const login = async ({ email, password, roleTab }) => {
     const normalizedEmail = (email || '').trim().toLowerCase();
-    const matchedLocal = users.find((u) => u.email.toLowerCase() === normalizedEmail);
+    let activeUsers = users;
+    let matchedLocal = activeUsers.find((u) => u.email.toLowerCase() === normalizedEmail);
 
     // 1. Jika Supabase dikonfigurasi, coba autentikasi Supabase Auth terlebih dahulu
     if (isSupabaseConfigured) {
       const { user, error } = await signInWithSupabase(normalizedEmail, password);
 
       if (!error && user) {
+        // Muat snapshot cloud terbaru agar data dari device lain langsung tersinkron setelah login
+        const cloudSnap = await fetchCloudStateSnapshot();
+        if (cloudSnap) {
+          applyRemoteSharedState(cloudSnap, { summary: 'Data terbaru dimuat dari Supabase Cloud' });
+          if (Array.isArray(cloudSnap.users)) {
+            activeUsers = cloudSnap.users;
+            matchedLocal = activeUsers.find((u) => u.email.toLowerCase() === normalizedEmail);
+          }
+        }
+
         if (matchedLocal && matchedLocal.status !== 'Aktif') {
           await signOutFromSupabase();
           return { ok: false, error: 'Akun ini sedang dinonaktifkan oleh Bidan / Administrator.' };
@@ -471,14 +483,26 @@ export function LestariProvider({ children: reactChildren }) {
           roleLabel:
             roleTab === 'admin' ? 'Administrator' : roleTab === 'ibu' ? 'Ibu Balita' : 'Bidan',
           status: 'Aktif',
-          childId: roleTab === 'ibu' ? 'LST-0001' : undefined,
+          childId: roleTab === 'ibu' ? toddlers[0]?.id : undefined,
         };
         setCurrentUser(matchedProfile);
         appendLog('Login Supabase', `Masuk sebagai ${matchedProfile.roleLabel}`, matchedProfile.name);
         return { ok: true, user: matchedProfile };
       }
 
-      // Jika akun belum ada di Supabase Auth tetapi terdaftar di direktori pengguna LESTARI (dibuat Admin/Bidan)
+      // Jika belum ada di memori lokal device ini, tarik snapshot terbaru dari Supabase Cloud sebelum memeriksa
+      if (!matchedLocal) {
+        const freshCloud = await fetchCloudStateSnapshot();
+        if (freshCloud) {
+          applyRemoteSharedState(freshCloud, { summary: 'Sinkronisasi akun dari Supabase Cloud' });
+          if (Array.isArray(freshCloud.users)) {
+            activeUsers = freshCloud.users;
+            matchedLocal = activeUsers.find((u) => u.email.toLowerCase() === normalizedEmail);
+          }
+        }
+      }
+
+      // Jika akun terdaftar di direktori pengguna LESTARI (dibuat Admin/Bidan di device lain)
       if (matchedLocal) {
         if (roleTab && matchedLocal.roleGroup !== roleTab) {
           const roleName =
@@ -528,7 +552,7 @@ export function LestariProvider({ children: reactChildren }) {
       return {
         ok: false,
         error:
-          'Email atau kata sandi salah. Pastikan akun sudah terdaftar di Supabase Authentication (centang Auto Confirm User) atau dibuat melalui menu Kelola Pengguna.',
+          'Email atau kata sandi salah. Pastikan akun sudah dibuat di Supabase Authentication (centang Auto Confirm User) atau dibuat melalui menu Kelola Pengguna & sinkronisasi cloud aktif.',
       };
     }
 
@@ -1242,6 +1266,13 @@ export function LestariProvider({ children: reactChildren }) {
       avatar: null,
     };
     setUsers((prev) => [newUser, ...prev]);
+    // Daftarkan juga ke Supabase Auth di latar belakang (client terpisah) agar langsung bisa login di HP/device lain
+    if (isSupabaseConfigured) {
+      registerUserInSupabase(normalizedEmail, initialPassword, {
+        full_name: newUser.name,
+        role: newUser.role,
+      }).catch(() => {});
+    }
     appendLog('Buat Akun & Sandi Awal', `Menambahkan akun ${newUser.name} (${newUser.roleLabel})`);
     return { ok: true, user: newUser };
   };

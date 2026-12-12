@@ -49,6 +49,35 @@ export async function signUpWithSupabase(email, password, metadata = {}) {
   return { mode: 'supabase', user: data?.user ?? null, error };
 }
 
+/**
+ * Mendaftarkan akun baru ke Supabase Auth menggunakan client terpisah (persistSession: false)
+ * agar sesi login Admin/Bidan yang sedang aktif tidak terganti saat membuat akun Ibu/Kader.
+ */
+export async function registerUserInSupabase(email, password, metadata = {}) {
+  if (!isSupabaseConfigured || !supabaseUrl || !supabaseAnonKey) {
+    return { mode: 'simulation', user: null, error: null };
+  }
+  try {
+    const ephemeralClient = createClient(supabaseUrl, supabaseAnonKey, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false,
+      },
+    });
+    const { data, error } = await ephemeralClient.auth.signUp({
+      email,
+      password,
+      options: {
+        data: metadata,
+      },
+    });
+    return { mode: 'supabase', user: data?.user ?? null, error };
+  } catch (err) {
+    return { mode: 'supabase', user: null, error: err };
+  }
+}
+
 export async function signOutFromSupabase() {
   if (!supabase) return { error: null };
   return supabase.auth.signOut();
