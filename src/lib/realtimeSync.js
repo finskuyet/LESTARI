@@ -6,6 +6,7 @@ export const CLIENT_ID = `client-${Date.now()}-${Math.random().toString(36).slic
 const LOCAL_CHANNEL_NAME = 'lestari_live_sync_v1';
 const SUPABASE_CHANNEL_NAME = 'lestari-live-sync';
 const REALTIME_TABLES = [
+  'lestari_live_state',
   'children',
   'measurements',
   'posyandu_schedules',
@@ -81,12 +82,28 @@ export function createRealtimeSyncManager({ onRemoteState, onDatabaseChange, onS
       }
     });
 
-    // Dengarkan perubahan tabel PostgreSQL secara langsung (termasuk dari perangkat IoT ESP32)
+    // Dengarkan perubahan tabel PostgreSQL secara langsung (termasuk lestari_live_state & perangkat IoT ESP32)
     for (const table of REALTIME_TABLES) {
       channel = channel.on(
         'postgres_changes',
         { event: '*', schema: 'public', table },
         (change) => {
+          if (table === 'lestari_live_state') {
+            const incomingPayload = change?.new?.payload;
+            if (!incomingPayload || incomingPayload._senderId === CLIENT_ID) return;
+            onRemoteState?.(
+              {
+                ...incomingPayload,
+                _cloudUpdatedAt: change?.new?.updated_at || incomingPayload._updatedAt,
+              },
+              {
+                source: 'cloud-db',
+                summary: incomingPayload._summary || 'Data tersimpan dari perangkat lain',
+                timestamp: incomingPayload._updatedAt || Date.now(),
+              }
+            );
+            return;
+          }
           onDatabaseChange?.(table, change);
         }
       );
@@ -177,18 +194,27 @@ export async function fetchCloudStateSnapshot() {
       .maybeSingle();
 
     if (error || !data?.payload) return null;
-    return data.payload;
+    return {
+      ...data.payload,
+      _cloudUpdatedAt: data.updated_at || data.payload._updatedAt || null,
+    };
   } catch {
     return null;
   }
 }
 
-export async function saveCloudStateSnapshot(payload) {
+export async function saveCloudStateSnapshot(payload, summary = 'Pembaruan data LESTARI') {
   if (!isSupabaseConfigured || !supabase) return false;
   try {
+    const stampedPayload = {
+      ...payload,
+      _senderId: CLIENT_ID,
+      _updatedAt: payload._updatedAt || Date.now(),
+      _summary: summary,
+    };
     const { error } = await supabase.from('lestari_live_state').upsert({
       id: 'posyandu-lestari-ngadijayan',
-      payload,
+      payload: stampedPayload,
       updated_at: new Date().toISOString(),
     });
     return !error;

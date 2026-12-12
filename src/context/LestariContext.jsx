@@ -202,6 +202,8 @@ export function LestariProvider({ children: reactChildren }) {
   const syncManagerRef = useRef(null);
   const isApplyingRemoteRef = useRef(false);
   const hasHydratedRef = useRef(false);
+  const hasLoadedCloudRef = useRef(!isSupabaseConfigured);
+  const lastCloudVersionRef = useRef(saved?._updatedAt || 0);
   const hasSheetsHydratedRef = useRef(false);
   const sheetsAutoSyncTimerRef = useRef(null);
   const toastTimerRef = useRef(null);
@@ -214,7 +216,22 @@ export function LestariProvider({ children: reactChildren }) {
 
   // Terapkan pembaruan data dari perangkat / tab lain tanpa mengganggu sesi login user saat ini
   const applyRemoteSharedState = (incoming, meta = {}) => {
-    if (!incoming || typeof incoming !== 'object') return;
+    if (!incoming || typeof incoming !== 'object') return false;
+    if (incoming._senderId && incoming._senderId === CLIENT_ID) return false;
+
+    const incomingVersion =
+      Number(incoming._updatedAt) ||
+      (incoming._cloudUpdatedAt ? new Date(incoming._cloudUpdatedAt).getTime() : 0);
+
+    // Abaikan paket lama/duplikat jika sudah memiliki versi yang sama atau lebih baru
+    if (!meta.force && incomingVersion && incomingVersion <= lastCloudVersionRef.current) {
+      return false;
+    }
+
+    if (incomingVersion) {
+      lastCloudVersionRef.current = incomingVersion;
+    }
+
     isApplyingRemoteRef.current = true;
 
     if (Array.isArray(incoming.users)) setUsers(incoming.users);
@@ -229,43 +246,81 @@ export function LestariProvider({ children: reactChildren }) {
     if (Array.isArray(incoming.activityLogs)) setActivityLogs(incoming.activityLogs);
     if (Array.isArray(incoming.notifications)) setNotifications(incoming.notifications);
 
+    // Langsung simpan ke localStorage perangkat ini agar tetap tersimpan meski refresh/offline
+    try {
+      const existing = loadSavedState() || {};
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          ...existing,
+          users: Array.isArray(incoming.users) ? incoming.users : existing.users,
+          toddlers: Array.isArray(incoming.toddlers) ? incoming.toddlers : existing.toddlers,
+          checkups: Array.isArray(incoming.checkups) ? incoming.checkups : existing.checkups,
+          schedule: incoming.schedule || existing.schedule,
+          mpasiIngredients: Array.isArray(incoming.mpasiIngredients)
+            ? incoming.mpasiIngredients
+            : existing.mpasiIngredients,
+          waConfig: incoming.waConfig || existing.waConfig,
+          googleSheetsConfig: incoming.googleSheetsConfig || existing.googleSheetsConfig,
+          waMessages: Array.isArray(incoming.waMessages) ? incoming.waMessages : existing.waMessages,
+          waSentCount:
+            typeof incoming.waSentCount === 'number' ? incoming.waSentCount : existing.waSentCount,
+          activityLogs: Array.isArray(incoming.activityLogs)
+            ? incoming.activityLogs
+            : existing.activityLogs,
+          notifications: Array.isArray(incoming.notifications)
+            ? incoming.notifications
+            : existing.notifications,
+          _lastSenderId: incoming._senderId || 'remote',
+          _updatedAt: incomingVersion || Date.now(),
+        })
+      );
+    } catch {
+      // Abaikan jika storage penuh
+    }
+
     const timeLabel = getTimeHHMM();
     setLastSyncedAt(timeLabel);
-    triggerSyncToast(
-      `${meta.summary || 'Data diperbarui dari perangkat lain'} · ${timeLabel} WIB`
-    );
+    if (!meta.silent) {
+      triggerSyncToast(
+        `${meta.summary || 'Data diperbarui otomatis dari perangkat lain'} · ${timeLabel} WIB`
+      );
+    }
+    return true;
   };
 
-  // Inisialisasi Realtime Sync (BroadcastChannel lokal + Supabase Realtime antar-device)
+  // Inisialisasi Realtime Sync (BroadcastChannel lokal + Supabase Realtime + Auto-Resync HP)
   useEffect(() => {
     let active = true;
 
-    // Muat snapshot cloud terbaru jika Supabase aktif
+    const pullLatestFromCloud = async (summaryLabel = 'Data terbaru dimuat dari Supabase Cloud', options = {}) => {
+      if (!isSupabaseConfigured || !active) return;
+      const cloudPayload = await fetchCloudStateSnapshot();
+      hasLoadedCloudRef.current = true;
+      if (active && cloudPayload) {
+        applyRemoteSharedState(cloudPayload, {
+          summary: cloudPayload._summary || summaryLabel,
+          silent: Boolean(options.silent),
+          force: Boolean(options.force),
+        });
+      }
+    };
+
+    // 1. Muat snapshot cloud terbaru saat membuka aplikasi
     if (isSupabaseConfigured) {
-      fetchCloudStateSnapshot().then((cloudPayload) => {
-        if (active && cloudPayload) {
-          applyRemoteSharedState(cloudPayload, {
-            summary: 'Data terbaru dimuat dari Supabase Cloud',
-          });
-        }
-      });
+      pullLatestFromCloud('Data terbaru dimuat dari Supabase Cloud', { force: true });
     }
 
+    // 2. Jalankan Realtime Broadcast + Postgres Changes
     const manager = createRealtimeSyncManager({
       onRemoteState: (payload, meta) => {
         if (!active) return;
+        hasLoadedCloudRef.current = true;
         applyRemoteSharedState(payload, meta);
       },
       onDatabaseChange: async (table) => {
         if (!active) return;
-        const cloudPayload = await fetchCloudStateSnapshot();
-        if (cloudPayload) {
-          applyRemoteSharedState(cloudPayload, {
-            summary: `Perubahan database (${table}) tersinkronisasi`,
-          });
-        } else {
-          triggerSyncToast(`Perubahan baru terdeteksi pada tabel ${table}`);
-        }
+        await pullLatestFromCloud(`Perubahan database (${table}) tersinkronisasi`);
       },
       onStatusChange: (status) => {
         if (active) setRealtimeStatus(status);
@@ -274,9 +329,38 @@ export function LestariProvider({ children: reactChildren }) {
 
     syncManagerRef.current = manager;
 
+    // 3. Auto-resync saat HP/browser kembali aktif, fokus, online, + cek berkala tiap 4 detik
+    // (memastikan device lain tetap langsung menerima update meski WebSocket sempat tidur di HP)
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        pullLatestFromCloud('Data tersinkronisasi otomatis dari perangkat lain');
+      }
+    };
+    const handleOnline = () => {
+      pullLatestFromCloud('Koneksi pulih — data tersinkronisasi');
+    };
+
+    let pollTimer = null;
+    if (isSupabaseConfigured && typeof window !== 'undefined') {
+      document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+      window.addEventListener('focus', handleVisibilityOrFocus);
+      window.addEventListener('online', handleOnline);
+      pollTimer = setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          pullLatestFromCloud('Data baru tersinkronisasi dari perangkat lain');
+        }
+      }, 4000);
+    }
+
     return () => {
       active = false;
       manager.destroy();
+      if (pollTimer) clearInterval(pollTimer);
+      if (typeof window !== 'undefined') {
+        document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+        window.removeEventListener('focus', handleVisibilityOrFocus);
+        window.removeEventListener('online', handleOnline);
+      }
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
   }, []);
@@ -299,6 +383,7 @@ export function LestariProvider({ children: reactChildren }) {
 
   // Simpan & siarkan perubahan data bersama ke tab lain dan perangkat lain secara real-time
   useEffect(() => {
+    const nowStamp = Date.now();
     const sharedPayload = {
       users,
       toddlers,
@@ -311,6 +396,8 @@ export function LestariProvider({ children: reactChildren }) {
       waSentCount,
       activityLogs,
       notifications,
+      _senderId: CLIENT_ID,
+      _updatedAt: nowStamp,
     };
 
     try {
@@ -320,7 +407,6 @@ export function LestariProvider({ children: reactChildren }) {
           ...sharedPayload,
           currentUser,
           _lastSenderId: CLIENT_ID,
-          _updatedAt: Date.now(),
         })
       );
     } catch {
@@ -338,12 +424,18 @@ export function LestariProvider({ children: reactChildren }) {
       return;
     }
 
+    // Jangan menimpa cloud dengan state kosong sebelum snapshot awal cloud selesai dimuat
+    if (isSupabaseConfigured && !hasLoadedCloudRef.current) {
+      return;
+    }
+
+    lastCloudVersionRef.current = nowStamp;
     const latestActivity = activityLogs?.[0]?.activity || 'Pembaruan data LESTARI';
     syncManagerRef.current?.publishState(sharedPayload, latestActivity);
     setLastSyncedAt(getTimeHHMM());
 
     if (isSupabaseConfigured) {
-      saveCloudStateSnapshot(sharedPayload);
+      saveCloudStateSnapshot(sharedPayload, latestActivity);
     }
   }, [
     users,
