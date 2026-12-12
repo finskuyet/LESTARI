@@ -1,0 +1,283 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Administrator — LESTARI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2E8B68',
+        'on-primary': '#111111',
+        'primary-dark': '#17634D',
+        'on-primary-dark': '#FFFFFF',
+        'primary-light': '#E8F5EE',
+        'on-primary-light': '#17634D',
+        'soft-mint': '#F2FAF5',
+        'on-soft-mint': '#24352E',
+        'background': '#F7F9F7',
+        'on-background': '#24352E',
+        'surface': '#FFFFFF',
+        'on-surface': '#24352E',
+        'surface-variant': '#F2FAF5',
+        'on-surface-variant': '#68756E',
+        'text-primary': '#24352E',
+        'text-secondary': '#67756D',
+        'border': '#E5EBE7',
+        'disabled': '#AAB5AE',
+        'success': '#2E8B68',
+        'on-success': '#111111',
+        'success-container': '#E8F5EE',
+        'on-success-container': '#17634D',
+        'warning': '#F4C95D',
+        'on-warning': '#24352E',
+        'warning-container': '#FEF8E6',
+        'on-warning-container': '#5C4300',
+        'danger': '#E56B6F',
+        'on-danger': '#1F2E28',
+        'danger-container': '#FDECEC',
+        'on-danger-container': '#7A1C20',
+        'info': '#5B9BD5',
+        'on-info': '#2F2F2F',
+        'info-container': '#EAF3FB',
+        'on-info-container': '#164A7A',
+        'neutral': '#89958E',
+        'on-neutral': '#2B2B2B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'card': '14px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+        '5xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '38px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-background text-on-background font-body min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Sidebar Admin (250px) -->
+  <aside class="hidden lg:flex flex-col w-[250px] shrink-0 min-h-[1024px] bg-surface border-r border-border" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="h-[72px] px-xl flex items-center gap-md border-b border-border">
+      <div class="w-9 h-9 rounded bg-primary-dark text-on-primary-dark flex items-center justify-center">
+        <i data-lucide="shield" class="w-5 h-5" aria-hidden="true"></i>
+      </div>
+      <div>
+        <p class="font-headline text-title-lg text-text-primary leading-none" data-design-text-token="title-lg">LESTARI</p>
+        <p class="text-caption text-text-secondary" data-design-text-token="caption">Panel Administrator</p>
+      </div>
+    </div>
+
+    <nav aria-label="Menu Administrator" class="flex-1 p-md flex flex-col gap-xs overflow-y-auto">
+      <a href="../dashboard-admin/DashboardAdmin.html" class="flex items-center gap-md px-md py-sm rounded bg-primary-light text-on-primary-light font-label text-label-lg">
+        <i data-lucide="layout-dashboard" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Dashboard</span>
+      </a>
+      <a href="#pengguna" class="flex items-center gap-md px-md py-sm rounded text-text-secondary hover:bg-soft-mint hover:text-text-primary font-label text-label-lg">
+        <i data-lucide="users" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Manajemen Pengguna</span>
+      </a>
+      <a href="#balita" class="flex items-center gap-md px-md py-sm rounded text-text-secondary hover:bg-soft-mint hover:text-text-primary font-label text-label-lg">
+        <i data-lucide="baby" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Data Balita</span>
+      </a>
+      <a href="#kartu-kms" class="flex items-center gap-md px-md py-sm rounded text-text-secondary hover:bg-soft-mint hover:text-text-primary font-label text-label-lg">
+        <i data-lucide="credit-card" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Manajemen Kartu KMS</span>
+      </a>
+      <a href="#perangkat-iot" class="flex items-center gap-md px-md py-sm rounded text-text-secondary hover:bg-soft-mint hover:text-text-primary font-label text-label-lg">
+        <i data-lucide="cpu" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Perangkat IoT</span>
+      </a>
+      <a href="#whatsapp-gateway" class="flex items-center gap-md px-md py-sm rounded text-text-secondary hover:bg-soft-mint hover:text-text-primary font-label text-label-lg">
+        <i data-lucide="message-circle" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Integrasi WhatsApp</span>
+      </a>
+      <a href="#data-referensi" class="flex items-center gap-md px-md py-sm rounded text-text-secondary hover:bg-soft-mint hover:text-text-primary font-label text-label-lg">
+        <i data-lucide="book-open" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Data Referensi</span>
+      </a>
+      <a href="#log-aktivitas" class="flex items-center gap-md px-md py-sm rounded text-text-secondary hover:bg-soft-mint hover:text-text-primary font-label text-label-lg">
+        <i data-lucide="activity" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Log Aktivitas</span>
+      </a>
+      <a href="#pengaturan" class="flex items-center gap-md px-md py-sm rounded text-text-secondary hover:bg-soft-mint hover:text-text-primary font-label text-label-lg">
+        <i data-lucide="settings" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Pengaturan Sistem</span>
+      </a>
+    </nav>
+
+    <div class="p-md border-t border-border">
+      <a href="../login/Login.html" class="flex items-center gap-md px-md py-sm rounded text-on-danger-container hover:bg-danger-container font-label text-label-lg">
+        <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Keluar</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="h-[72px] bg-surface border-b border-border px-lg lg:px-3xl flex items-center justify-between gap-lg">
+      <h1 class="font-headline text-headline-sm text-text-primary" data-design-text-token="headline-sm">Dashboard Administrator</h1>
+
+      <div class="flex items-center gap-md">
+        <button type="button" class="inline-flex items-center justify-center gap-sm h-[40px] px-lg rounded bg-primary-dark text-on-primary-dark font-label text-label-sm">
+          <i data-lucide="user-plus" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-design-text-token="label-sm">Undang Pengguna</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 p-lg lg:p-3xl flex flex-col gap-2xl">
+      <!-- Admin Summary Cards -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-xl">
+        <article class="bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col gap-sm">
+          <span class="text-body-md text-text-secondary" data-design-text-token="body-md">Total Pengguna</span>
+          <p class="font-headline text-headline-lg text-text-primary tabular-nums" data-design-text-token="headline-lg">168</p>
+          <span class="text-caption text-text-secondary" data-design-text-token="caption">Bidan, Kader, Ibu &amp; Admin</span>
+        </article>
+        <article class="bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col gap-sm">
+          <span class="text-body-md text-text-secondary" data-design-text-token="body-md">Total Balita</span>
+          <p class="font-headline text-headline-lg text-text-primary tabular-nums" data-design-text-token="headline-lg">142</p>
+          <span class="text-caption text-text-secondary" data-design-text-token="caption">Posyandu Lestari Ngadijayan</span>
+        </article>
+        <article class="bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col gap-sm">
+          <span class="text-body-md text-text-secondary" data-design-text-token="body-md">Total Petugas Aktif</span>
+          <p class="font-headline text-headline-lg text-text-primary tabular-nums" data-design-text-token="headline-lg">12</p>
+          <span class="text-caption text-text-secondary" data-design-text-token="caption">2 Bidan · 10 Kader Posyandu</span>
+        </article>
+        <article class="bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col gap-sm">
+          <span class="text-body-md text-text-secondary" data-design-text-token="body-md">Kartu KMS Pintar Aktif</span>
+          <p class="font-headline text-headline-lg text-text-primary tabular-nums" data-design-text-token="headline-lg">138</p>
+          <span class="text-caption text-on-success-container" data-design-text-token="caption">NFC/QR Token Terdaftar</span>
+        </article>
+      </section>
+
+      <!-- System Integrations Status -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-xl">
+        <article class="bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col gap-md">
+          <div class="flex items-center justify-between">
+            <h2 class="font-title text-title-lg text-text-primary" data-design-text-token="title-lg">Status Perangkat IoT</h2>
+            <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">
+              <i data-lucide="check-circle-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+              Online
+            </span>
+          </div>
+          <p class="text-body-md text-text-secondary" data-design-text-token="body-md">
+            Unit Smart Stadiometer &amp; Scale (ESP32-NGD-01) aktif terhubung via Wi-Fi. Sinkronisasi terakhir: 11 Desember 2026, 09:42 WIB.
+          </p>
+        </article>
+
+        <article class="bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col gap-md">
+          <div class="flex items-center justify-between">
+            <h2 class="font-title text-title-lg text-text-primary" data-design-text-token="title-lg">WhatsApp Gateway LESTARI</h2>
+            <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">
+              <i data-lucide="message-circle" class="w-3.5 h-3.5" aria-hidden="true"></i>
+              Terhubung
+            </span>
+          </div>
+          <p class="text-body-md text-text-secondary" data-design-text-token="body-md">
+            Nomor resmi +62 812-0000-1122 aktif. 114 pesan hasil pemeriksaan berhasil terkirim bulan ini (0 gagal).
+          </p>
+        </article>
+      </section>
+
+      <!-- Activity Logs Table -->
+      <section class="flex flex-col gap-md">
+        <h2 class="font-title text-title-lg text-text-primary" data-design-text-token="title-lg">Log Aktivitas Keamanan &amp; Sistem Terbaru</h2>
+        <div class="bg-surface border border-border rounded-card overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-soft-mint border-b border-border">
+                <tr>
+                  <th scope="col" class="px-lg py-md font-label text-label-sm text-text-secondary uppercase tracking-wider" data-design-text-token="label-sm">Waktu</th>
+                  <th scope="col" class="px-lg py-md font-label text-label-sm text-text-secondary uppercase tracking-wider" data-design-text-token="label-sm">Pengguna</th>
+                  <th scope="col" class="px-lg py-md font-label text-label-sm text-text-secondary uppercase tracking-wider" data-design-text-token="label-sm">Aktivitas</th>
+                  <th scope="col" class="px-lg py-md font-label text-label-sm text-text-secondary uppercase tracking-wider" data-design-text-token="label-sm">Keterangan</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border bg-surface">
+                <tr>
+                  <td class="px-lg py-md text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">11 Des 2026, 09:42</td>
+                  <td class="px-lg py-md text-body-md font-semibold text-text-primary" data-design-text-token="body-md">Bidan Rina Kusuma</td>
+                  <td class="px-lg py-md text-body-md text-text-primary" data-design-text-token="body-md">Validasi Pemeriksaan</td>
+                  <td class="px-lg py-md text-body-md text-text-secondary" data-design-text-token="body-md">Validasi data LST-0008 (Dimas Pratama) &amp; kirim WhatsApp</td>
+                </tr>
+                <tr>
+                  <td class="px-lg py-md text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">11 Des 2026, 09:15</td>
+                  <td class="px-lg py-md text-body-md font-semibold text-text-primary" data-design-text-token="body-md">Kader Sri Wahyuni</td>
+                  <td class="px-lg py-md text-body-md text-text-primary" data-design-text-token="body-md">Aktivasi Kartu KMS</td>
+                  <td class="px-lg py-md text-body-md text-text-secondary" data-design-text-token="body-md">Menghubungkan token NFC KMS-NGD-001 ke Alya Putri</td>
+                </tr>
+                <tr>
+                  <td class="px-lg py-md text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">11 Des 2026, 08:30</td>
+                  <td class="px-lg py-md text-body-md font-semibold text-text-primary" data-design-text-token="body-md">Admin Sistem</td>
+                  <td class="px-lg py-md text-body-md text-text-primary" data-design-text-token="body-md">Update Harga MPASI</td>
+                  <td class="px-lg py-md text-body-md text-text-secondary" data-design-text-token="body-md">Pembaruan harga pasar Kartasura untuk bahan lokal</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+
+
+</body></html>

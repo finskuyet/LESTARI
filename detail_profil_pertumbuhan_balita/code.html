@@ -1,0 +1,328 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detail Profil Balita — LESTARI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2E8B68',
+        'on-primary': '#111111',
+        'primary-dark': '#17634D',
+        'on-primary-dark': '#FFFFFF',
+        'primary-light': '#E8F5EE',
+        'on-primary-light': '#17634D',
+        'soft-mint': '#F2FAF5',
+        'on-soft-mint': '#24352E',
+        'background': '#F7F9F7',
+        'on-background': '#24352E',
+        'surface': '#FFFFFF',
+        'on-surface': '#24352E',
+        'surface-variant': '#F2FAF5',
+        'on-surface-variant': '#68756E',
+        'text-primary': '#24352E',
+        'text-secondary': '#67756D',
+        'border': '#E5EBE7',
+        'disabled': '#AAB5AE',
+        'success': '#2E8B68',
+        'on-success': '#111111',
+        'success-container': '#E8F5EE',
+        'on-success-container': '#17634D',
+        'warning': '#F4C95D',
+        'on-warning': '#24352E',
+        'warning-container': '#FEF8E6',
+        'on-warning-container': '#5C4300',
+        'danger': '#E56B6F',
+        'on-danger': '#1F2E28',
+        'danger-container': '#FDECEC',
+        'on-danger-container': '#7A1C20',
+        'info': '#5B9BD5',
+        'on-info': '#2F2F2F',
+        'info-container': '#EAF3FB',
+        'on-info-container': '#164A7A',
+        'neutral': '#89958E',
+        'on-neutral': '#2B2B2B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'card': '14px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+        '5xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '38px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      const tabs = document.querySelectorAll('[data-tab-target]');
+      const panels = document.querySelectorAll('[data-tab-panel]');
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          const target = tab.dataset.tabTarget;
+          tabs.forEach(t => {
+            const active = t.dataset.tabTarget === target;
+            t.className = active
+              ? 'px-lg py-sm rounded bg-primary-dark text-on-primary-dark font-label text-label-sm whitespace-nowrap'
+              : 'px-lg py-sm rounded bg-surface border border-border text-text-secondary hover:text-text-primary font-label text-label-sm whitespace-nowrap';
+          });
+          panels.forEach(p => {
+            p.classList.toggle('hidden', p.dataset.tabPanel !== target);
+          });
+        });
+      });
+    });
+  </script>
+</head>
+<body class="bg-background text-on-background font-body min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Sidebar Petugas (250px) -->
+  <aside class="hidden lg:flex flex-col w-[250px] shrink-0 min-h-[1024px] bg-surface border-r border-border" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="h-[72px] px-xl flex items-center gap-md border-b border-border">
+      <div class="w-9 h-9 rounded bg-primary-dark text-on-primary-dark flex items-center justify-center">
+        <i data-lucide="heart-pulse" class="w-5 h-5" aria-hidden="true"></i>
+      </div>
+      <div>
+        <p class="font-headline text-title-lg text-text-primary leading-none" data-design-text-token="title-lg">LESTARI</p>
+        <p class="text-caption text-text-secondary" data-design-text-token="caption">Panel Petugas</p>
+      </div>
+    </div>
+
+    <nav aria-label="Menu Petugas" class="flex-1 p-md flex flex-col gap-xs overflow-y-auto">
+      <a href="../dashboard-petugas/DashboardPetugas.html" class="flex items-center gap-md px-md py-sm rounded text-text-secondary hover:bg-soft-mint hover:text-text-primary font-label text-label-lg">
+        <i data-lucide="layout-dashboard" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Dashboard</span>
+      </a>
+      <a href="../data-balita/DataBalita.html" class="flex items-center gap-md px-md py-sm rounded text-text-secondary hover:bg-soft-mint hover:text-text-primary font-label text-label-lg">
+        <i data-lucide="baby" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Data Balita</span>
+      </a>
+      <a href="../pemeriksaan-antropometri/PemeriksaanAntropometri.html" class="flex items-center gap-md px-md py-sm rounded text-text-secondary hover:bg-soft-mint hover:text-text-primary font-label text-label-lg">
+        <i data-lucide="clipboard-plus" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Pemeriksaan</span>
+      </a>
+      <a href="../detail-balita/DetailBalita.html" class="flex items-center gap-md px-md py-sm rounded bg-primary-light text-on-primary-light font-label text-label-lg">
+        <i data-lucide="trending-up" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Riwayat Pertumbuhan</span>
+      </a>
+      <a href="../status-gizi-validasi/StatusGiziValidasi.html" class="flex items-center gap-md px-md py-sm rounded text-text-secondary hover:bg-soft-mint hover:text-text-primary font-label text-label-lg">
+        <i data-lucide="heart-pulse" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Status Gizi &amp; Validasi</span>
+      </a>
+      <a href="../laporan-notifikasi/LaporanNotifikasi.html" class="flex items-center gap-md px-md py-sm rounded text-text-secondary hover:bg-soft-mint hover:text-text-primary font-label text-label-lg">
+        <i data-lucide="file-text" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Laporan &amp; Kehadiran</span>
+      </a>
+      <a href="../monitoring-iot-whatsapp/MonitoringIoTWhatsApp.html" class="flex items-center gap-md px-md py-sm rounded text-text-secondary hover:bg-soft-mint hover:text-text-primary font-label text-label-lg">
+        <i data-lucide="cpu" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">IoT &amp; WhatsApp</span>
+      </a>
+    </nav>
+
+    <div class="p-md border-t border-border">
+      <a href="../login/Login.html" class="flex items-center gap-md px-md py-sm rounded text-on-danger-container hover:bg-danger-container font-label text-label-lg">
+        <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Keluar</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="h-[72px] bg-surface border-b border-border px-lg lg:px-3xl flex items-center justify-between gap-lg">
+      <div class="flex items-center gap-md">
+        <a href="../data-balita/DataBalita.html" class="inline-flex items-center gap-xs text-label-lg text-primary-dark hover:underline">
+          <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg">Kembali</span>
+        </a>
+        <h1 class="font-headline text-headline-sm text-text-primary" data-design-text-token="headline-sm">Profil &amp; Pertumbuhan Balita</h1>
+      </div>
+
+      <a href="../pemeriksaan-antropometri/PemeriksaanAntropometri.html" class="inline-flex items-center gap-sm h-[40px] px-lg rounded bg-primary-dark text-on-primary-dark font-label text-label-sm">
+        <i data-lucide="clipboard-plus" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-sm">Ukur Sekarang</span>
+      </a>
+    </header>
+
+    <main class="flex-1 p-lg lg:p-3xl flex flex-col gap-2xl">
+      <!-- Child Header Card -->
+      <section class="bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-xl">
+        <div class="flex items-center gap-lg">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDJb26xFFoAjErG0fsP9YJ1VUF-s3-tj6THK_iUrR5Bf8l3S_RjFLy18jrteFsvhArne-60oLPwHgZm1MUtS8CQ4N8727-Ah3UVqNv9Du6NYQ69_wuwnSLgzbAedhuoaRqQk96h9x-YriHvmaSfei00WC7vSR6YTtwqtFxflUH4rx-XkdrulvjSJuDhc-fEoD7JCjHgPMILYBvnMH81epd6Z4TbEU6wG5ttCtgUGdN-HXYe53Nge0Hjpfsm" alt="Foto Alya Putri" class="w-20 h-20 rounded-full object-cover border border-border">
+          <div class="flex flex-col gap-xs">
+            <div class="flex flex-wrap items-center gap-sm">
+              <h2 class="font-headline text-headline-md text-text-primary" data-design-text-token="headline-md">Alya Putri</h2>
+              <span class="px-md py-xs rounded-full bg-primary-light text-on-primary-light font-label text-label-sm tabular-nums" data-design-text-token="label-sm">LST-0001</span>
+              <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                Normal
+              </span>
+            </div>
+            <p class="text-body-md text-text-secondary" data-design-text-token="body-md">Lahir 12 Juni 2025 (18 bulan) · Perempuan · Kartu KMS: KMS-NGD-001</p>
+            <p class="text-body-md text-text-secondary" data-design-text-token="body-md">Ibu: Siti Rahma (+62 813-2901-4410) · Desa Ngadijayan RT 02/RW 01, Kartasura</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Navigation Tabs -->
+      <div class="flex items-center gap-sm overflow-x-auto pb-xs">
+        <button type="button" data-tab-target="grafik" class="px-lg py-sm rounded bg-primary-dark text-on-primary-dark font-label text-label-sm whitespace-nowrap">Grafik Pertumbuhan</button>
+        <button type="button" data-tab-target="riwayat" class="px-lg py-sm rounded bg-surface border border-border text-text-secondary hover:text-text-primary font-label text-label-sm whitespace-nowrap">Riwayat Pengukuran</button>
+        <button type="button" data-tab-target="informasi" class="px-lg py-sm rounded bg-surface border border-border text-text-secondary hover:text-text-primary font-label text-label-sm whitespace-nowrap">Informasi Anak</button>
+        <button type="button" data-tab-target="catatan" class="px-lg py-sm rounded bg-surface border border-border text-text-secondary hover:text-text-primary font-label text-label-sm whitespace-nowrap">Catatan Petugas</button>
+      </div>
+
+      <!-- Tab Panel: Grafik Pertumbuhan -->
+      <section data-tab-panel="grafik" class="grid grid-cols-1 lg:grid-cols-2 gap-xl">
+        <article class="bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col gap-lg">
+          <div>
+            <h3 class="font-title text-title-lg text-text-primary" data-design-text-token="title-lg">Grafik Berat Badan (kg)</h3>
+            <p class="text-caption text-text-secondary" data-design-text-token="caption">Juli – Desember 2026 · Terakhir: 10,2 kg</p>
+          </div>
+          <svg viewBox="0 0 400 180" class="w-full h-44" role="img" aria-label="Grafik garis berat badan Alya Putri">
+            <line x1="30" y1="150" x2="380" y2="150" stroke="#E5EBE7" stroke-width="1"></line>
+            <line x1="30" y1="100" x2="380" y2="100" stroke="#E5EBE7" stroke-dasharray="4" stroke-width="1"></line>
+            <line x1="30" y1="50" x2="380" y2="50" stroke="#E5EBE7" stroke-dasharray="4" stroke-width="1"></line>
+            <polyline fill="none" stroke="#2E8B68" stroke-width="3" points="45,125 110,115 175,102 240,92 305,78 365,64"></polyline>
+            <circle cx="45" cy="125" r="4" fill="#17634D"></circle>
+            <circle cx="110" cy="115" r="4" fill="#17634D"></circle>
+            <circle cx="175" cy="102" r="4" fill="#17634D"></circle>
+            <circle cx="240" cy="92" r="4" fill="#17634D"></circle>
+            <circle cx="305" cy="78" r="4" fill="#17634D"></circle>
+            <circle cx="365" cy="64" r="5" fill="#2E8B68" stroke="#FFFFFF" stroke-width="2"></circle>
+            <text x="36" y="170" font-size="11" fill="#67756D">Jul (8,9)</text>
+            <text x="165" y="170" font-size="11" fill="#67756D">Sep (9,4)</text>
+            <text x="295" y="170" font-size="11" fill="#67756D">Nov (9,9)</text>
+            <text x="345" y="52" font-size="11" font-weight="600" fill="#17634D">10,2 kg</text>
+          </svg>
+        </article>
+
+        <article class="bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col gap-lg">
+          <div>
+            <h3 class="font-title text-title-lg text-text-primary" data-design-text-token="title-lg">Grafik Tinggi Badan (cm)</h3>
+            <p class="text-caption text-text-secondary" data-design-text-token="caption">Juli – Desember 2026 · Terakhir: 78,0 cm</p>
+          </div>
+          <svg viewBox="0 0 400 180" class="w-full h-44" role="img" aria-label="Grafik garis tinggi badan Alya Putri">
+            <line x1="30" y1="150" x2="380" y2="150" stroke="#E5EBE7" stroke-width="1"></line>
+            <line x1="30" y1="100" x2="380" y2="100" stroke="#E5EBE7" stroke-dasharray="4" stroke-width="1"></line>
+            <line x1="30" y1="50" x2="380" y2="50" stroke="#E5EBE7" stroke-dasharray="4" stroke-width="1"></line>
+            <polyline fill="none" stroke="#5B9BD5" stroke-width="3" points="45,130 110,118 175,105 240,94 305,80 365,62"></polyline>
+            <circle cx="45" cy="130" r="4" fill="#164A7A"></circle>
+            <circle cx="110" cy="118" r="4" fill="#164A7A"></circle>
+            <circle cx="175" cy="105" r="4" fill="#164A7A"></circle>
+            <circle cx="240" cy="94" r="4" fill="#164A7A"></circle>
+            <circle cx="305" cy="80" r="4" fill="#164A7A"></circle>
+            <circle cx="365" cy="62" r="5" fill="#5B9BD5" stroke="#FFFFFF" stroke-width="2"></circle>
+            <text x="36" y="170" font-size="11" fill="#67756D">Jul (73,2)</text>
+            <text x="165" y="170" font-size="11" fill="#67756D">Sep (75,4)</text>
+            <text x="295" y="170" font-size="11" fill="#67756D">Nov (77,1)</text>
+            <text x="345" y="50" font-size="11" font-weight="600" fill="#164A7A">78,0 cm</text>
+          </svg>
+        </article>
+      </section>
+
+      <!-- Tab Panel: Riwayat Pengukuran -->
+      <section data-tab-panel="riwayat" class="hidden bg-surface border border-border rounded-card overflow-hidden shadow-sm">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-soft-mint border-b border-border">
+            <tr>
+              <th class="px-lg py-md font-label text-label-sm text-text-secondary">Tanggal</th>
+              <th class="px-lg py-md font-label text-label-sm text-text-secondary">Berat Badan</th>
+              <th class="px-lg py-md font-label text-label-sm text-text-secondary">Tinggi Badan</th>
+              <th class="px-lg py-md font-label text-label-sm text-text-secondary">Pemeriksa</th>
+              <th class="px-lg py-md font-label text-label-sm text-text-secondary">Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border">
+            <tr>
+              <td class="px-lg py-md text-body-md">11 Desember 2026</td>
+              <td class="px-lg py-md text-body-md tabular-nums">10,2 kg</td>
+              <td class="px-lg py-md text-body-md tabular-nums">78,0 cm</td>
+              <td class="px-lg py-md text-body-md">Bidan Rina Kusuma</td>
+              <td class="px-lg py-md"><span class="px-md py-xs rounded-full bg-success-container text-on-success-container text-label-sm">Normal</span></td>
+            </tr>
+            <tr>
+              <td class="px-lg py-md text-body-md">12 November 2026</td>
+              <td class="px-lg py-md text-body-md tabular-nums">9,9 kg</td>
+              <td class="px-lg py-md text-body-md tabular-nums">77,1 cm</td>
+              <td class="px-lg py-md text-body-md">Kader Sri Wahyuni</td>
+              <td class="px-lg py-md"><span class="px-md py-xs rounded-full bg-success-container text-on-success-container text-label-sm">Normal</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Tab Panel: Informasi Anak -->
+      <section data-tab-panel="informasi" class="hidden bg-surface border border-border rounded-card p-xl shadow-sm grid grid-cols-1 md:grid-cols-2 gap-lg">
+        <div><p class="text-caption text-text-secondary">Berat Lahir</p><p class="text-body-md font-semibold">3,1 kg</p></div>
+        <div><p class="text-caption text-text-secondary">Panjang Lahir</p><p class="text-body-md font-semibold">49,0 cm</p></div>
+        <div><p class="text-caption text-text-secondary">Nama Ibu</p><p class="text-body-md font-semibold">Siti Rahma</p></div>
+        <div><p class="text-caption text-text-secondary">Nomor Kartu KMS</p><p class="text-body-md font-semibold">KMS-NGD-001 (Aktif)</p></div>
+      </section>
+
+      <!-- Tab Panel: Catatan Petugas -->
+      <section data-tab-panel="catatan" class="hidden bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col gap-md">
+        <p class="text-body-md text-text-primary">Pertumbuhan berat dan tinggi badan Alya Putri sesuai kurva pertumbuhan normal. Teruskan pemberian MPASI bergizi seimbang berbasis protein hewani lokal.</p>
+        <span class="text-caption text-text-secondary">Dicatat oleh Bidan Rina Kusuma · 11 Desember 2026</span>
+      </section>
+    </main>
+  </div>
+
+
+
+</body></html>

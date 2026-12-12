@@ -1,0 +1,287 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Masuk — LESTARI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2E8B68',
+        'on-primary': '#111111',
+        'primary-dark': '#17634D',
+        'on-primary-dark': '#FFFFFF',
+        'primary-light': '#E8F5EE',
+        'on-primary-light': '#17634D',
+        'soft-mint': '#F2FAF5',
+        'on-soft-mint': '#24352E',
+        'background': '#F7F9F7',
+        'on-background': '#24352E',
+        'surface': '#FFFFFF',
+        'on-surface': '#24352E',
+        'surface-variant': '#F2FAF5',
+        'on-surface-variant': '#68756E',
+        'text-primary': '#24352E',
+        'text-secondary': '#67756D',
+        'border': '#E5EBE7',
+        'disabled': '#AAB5AE',
+        'success': '#2E8B68',
+        'on-success': '#111111',
+        'success-container': '#E8F5EE',
+        'on-success-container': '#17634D',
+        'warning': '#F4C95D',
+        'on-warning': '#24352E',
+        'warning-container': '#FEF8E6',
+        'on-warning-container': '#5C4300',
+        'danger': '#E56B6F',
+        'on-danger': '#1F2E28',
+        'danger-container': '#FDECEC',
+        'on-danger-container': '#7A1C20',
+        'info': '#5B9BD5',
+        'on-info': '#2F2F2F',
+        'info-container': '#EAF3FB',
+        'on-info-container': '#164A7A',
+        'neutral': '#89958E',
+        'on-neutral': '#2B2B2B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'card': '14px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+        '5xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '38px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+
+      const roleTabs = document.querySelectorAll('[data-role-tab]');
+      const roleHint = document.getElementById('role-hint');
+      const emailInput = document.getElementById('login-email');
+      const loginForm = document.getElementById('login-form');
+      const togglePassBtn = document.getElementById('toggle-password');
+      const passInput = document.getElementById('login-password');
+
+      const roleConfig = {
+        petugas: {
+          hint: 'Masuk sebagai Bidan atau Kader Posyandu Lestari Ngadijayan.',
+          placeholder: 'bidan.rina@lestari.id',
+          target: '../dashboard-petugas/DashboardPetugas.html'
+        },
+        ibu: {
+          hint: 'Masuk sebagai Orang Tua/Wali menggunakan akun yang diundang Posyandu.',
+          placeholder: 'siti.rahma@lestari.id',
+          target: '../dashboard-ibu/DashboardIbu.html'
+        },
+        admin: {
+          hint: 'Masuk sebagai Administrator Sistem untuk mengelola pengguna & perangkat.',
+          placeholder: 'admin@lestari.id',
+          target: '../dashboard-admin/DashboardAdmin.html'
+        }
+      };
+
+      let activeRole = 'petugas';
+
+      roleTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          activeRole = tab.dataset.roleTab;
+          roleTabs.forEach(t => {
+            const isSelected = t.dataset.roleTab === activeRole;
+            t.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+            t.className = isSelected
+              ? 'flex-1 py-sm px-md rounded bg-primary-dark text-on-primary-dark font-label text-label-sm transition-colors duration-state-change'
+              : 'flex-1 py-sm px-md rounded text-text-secondary hover:text-text-primary font-label text-label-sm transition-colors duration-state-change';
+          });
+          roleHint.textContent = roleConfig[activeRole].hint;
+          emailInput.placeholder = roleConfig[activeRole].placeholder;
+        });
+      });
+
+      togglePassBtn.addEventListener('click', () => {
+        const isPass = passInput.type === 'password';
+        passInput.type = isPass ? 'text' : 'password';
+      });
+
+      loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        window.location.href = roleConfig[activeRole].target;
+      });
+    });
+  </script>
+</head>
+<body class="bg-background text-on-background font-body min-h-[1024px] flex flex-col justify-center p-lg md:p-3xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <main class="max-w-5xl w-full mx-auto bg-surface border border-border rounded-xl shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+    <!-- Left Illustration Panel -->
+    <section class="lg:col-span-5 bg-soft-mint p-2xl md:p-3xl flex flex-col justify-between gap-2xl border-b lg:border-b-0 lg:border-r border-border">
+      <div class="flex items-center gap-md">
+        <div class="w-10 h-10 rounded bg-primary-dark text-on-primary-dark flex items-center justify-center">
+          <i data-lucide="heart-pulse" class="w-5 h-5" aria-hidden="true"></i>
+        </div>
+        <div>
+          <p class="font-headline text-title-lg text-text-primary leading-none" data-design-text-token="title-lg">LESTARI</p>
+          <p class="text-caption text-text-secondary" data-design-text-token="caption">Desa Ngadijayan, Kartasura</p>
+        </div>
+      </div>
+
+      <div class="rounded-lg overflow-hidden border border-border bg-surface">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrD0s7I1OiCRmXeIONxFDu1s5hDq8X7ldX6sBBGG2KKWFliZprbBtWFjwGWj170tRjGZ2_kI2Z25nan6dAz5uhYMVFiq4oTLmIEEBR9WT16f5IBGnG8fxknMmSf-6cBzRQQL8bwd0ibeJR1TPdSkaHfeUzR4TyeQPi_iuZrme8YMW9FnjxJSvKCJ4Xc5dTSHSI_16nFFKExuxda5_vSLnMQLQN5VJ-f0nxnZw6jVX-G0M08lyN5sR80scVU8Cg" alt="Ilustrasi kesehatan ibu dan balita LESTARI" class="w-full h-auto object-cover">
+      </div>
+
+      <div class="flex flex-col gap-xs">
+        <h2 class="font-headline text-headline-sm text-text-primary" data-design-text-token="headline-sm">
+          Satu Portal Terpadu Posyandu
+        </h2>
+        <p class="text-body-md text-text-secondary" data-design-text-token="body-md">
+          Sistem otomatis mengarahkan Anda ke dashboard Bidan/Kader, Ibu Balita, atau Administrator sesuai hak akses akun.
+        </p>
+      </div>
+    </section>
+
+    <!-- Right Login Form -->
+    <section class="lg:col-span-7 p-2xl md:p-4xl flex flex-col justify-center gap-2xl">
+      <div class="flex flex-col gap-xs">
+        <a href="../landing-page/LandingPage.html" class="inline-flex items-center gap-xs text-label-sm text-primary-dark hover:underline self-start mb-sm">
+          <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-design-text-token="label-sm">Kembali ke Beranda</span>
+        </a>
+        <h1 class="font-headline text-headline-lg text-text-primary" data-design-text-token="headline-lg">
+          Masuk ke LESTARI
+        </h1>
+        <p class="text-body-md text-text-secondary" data-design-text-token="body-md">
+          Pilih peran akses Anda lalu masukkan email atau username terdaftar.
+        </p>
+      </div>
+
+      <!-- Role Selector -->
+      <div class="flex flex-col gap-sm">
+        <div role="tablist" aria-label="Pilih Peran Pengguna" class="flex p-xs rounded-md bg-background border border-border gap-xs">
+          <button type="button" role="tab" aria-selected="true" data-role-tab="petugas" class="flex-1 py-sm px-md rounded bg-primary-dark text-on-primary-dark font-label text-label-sm transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Bidan / Kader</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-role-tab="ibu" class="flex-1 py-sm px-md rounded text-text-secondary hover:text-text-primary font-label text-label-sm transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Ibu Balita</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-role-tab="admin" class="flex-1 py-sm px-md rounded text-text-secondary hover:text-text-primary font-label text-label-sm transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Administrator</span>
+          </button>
+        </div>
+        <p id="role-hint" class="text-caption text-text-secondary" data-design-text-token="caption">
+          Masuk sebagai Bidan atau Kader Posyandu Lestari Ngadijayan.
+        </p>
+      </div>
+
+      <form id="login-form" class="flex flex-col gap-lg">
+        <!-- Email / Username -->
+        <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-xs">
+          <span class="font-label text-label-lg text-text-primary" data-design-text-token="label-lg">Email atau Username</span>
+          <div class="relative flex items-center">
+            <span class="absolute left-md text-text-secondary pointer-events-none" aria-hidden="true">
+              <i data-lucide="user" class="w-4 h-4"></i>
+            </span>
+            <input id="login-email" type="text" placeholder="bidan.rina@lestari.id" required class="w-full h-[44px] pl-3xl pr-lg rounded bg-surface border border-border text-body-md text-text-primary placeholder:text-disabled focus:border-primary focus:ring-2 focus:ring-primary-light focus:outline-none">
+          </div>
+        </label>
+
+        <!-- Password -->
+        <div class="flex flex-col gap-xs">
+          <label for="login-password" class="font-label text-label-lg text-text-primary" data-design-text-token="label-lg">Kata Sandi</label>
+          <div class="relative flex items-center">
+            <span class="absolute left-md text-text-secondary pointer-events-none" aria-hidden="true">
+              <i data-lucide="lock" class="w-4 h-4"></i>
+            </span>
+            <input id="login-password" type="password" placeholder="Masukkan kata sandi" required class="w-full h-[44px] pl-3xl pr-4xl rounded bg-surface border border-border text-body-md text-text-primary placeholder:text-disabled focus:border-primary focus:ring-2 focus:ring-primary-light focus:outline-none">
+            <button id="toggle-password" type="button" aria-label="Tampilkan atau sembunyikan kata sandi" class="absolute right-sm p-sm text-text-secondary hover:text-text-primary">
+              <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-md">
+          <label class="inline-flex items-center gap-sm cursor-pointer">
+            <input type="checkbox" class="rounded border-border text-primary-dark focus:ring-primary">
+            <span class="text-body-md text-text-primary" data-design-text-token="body-md">Ingat saya</span>
+          </label>
+          <a href="#lupa-password" class="font-label text-label-lg text-primary-dark hover:underline" data-design-text-token="label-lg">
+            Lupa kata sandi?
+          </a>
+        </div>
+
+        <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-sm h-[44px] px-xl rounded bg-primary-dark text-on-primary-dark font-label text-label-lg hover:opacity-90 transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Masuk</span>
+          <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+        </button>
+      </form>
+
+      <!-- Bantuan Login (No open registration) -->
+      <div class="bg-soft-mint border border-border rounded p-lg flex items-start gap-md">
+        <i data-lucide="shield-check" class="w-5 h-5 text-primary-dark shrink-0 mt-xs" aria-hidden="true"></i>
+        <div class="flex flex-col gap-xs">
+          <p class="font-label text-label-lg text-text-primary" data-design-text-token="label-lg">Akses Akun Terbatas &amp; Aman</p>
+          <p class="text-body-md text-text-secondary" data-design-text-token="body-md">
+            Pendaftaran akun ibu dan petugas dilakukan langsung oleh Administrator atau Kader Posyandu Lestari untuk menjaga kerahasiaan data balita. Hubungi Kader jika belum memiliki akun.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+
+</body></html>

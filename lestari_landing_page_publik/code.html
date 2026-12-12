@@ -1,0 +1,425 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LESTARI — Sistem Pintar Layanan Elektronik Pemantauan Stunting Terintegrasi</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2E8B68',
+        'on-primary': '#111111',
+        'primary-dark': '#17634D',
+        'on-primary-dark': '#FFFFFF',
+        'primary-light': '#E8F5EE',
+        'on-primary-light': '#17634D',
+        'soft-mint': '#F2FAF5',
+        'on-soft-mint': '#24352E',
+        'background': '#F7F9F7',
+        'on-background': '#24352E',
+        'surface': '#FFFFFF',
+        'on-surface': '#24352E',
+        'surface-variant': '#F2FAF5',
+        'on-surface-variant': '#68756E',
+        'text-primary': '#24352E',
+        'text-secondary': '#67756D',
+        'border': '#E5EBE7',
+        'disabled': '#AAB5AE',
+        'success': '#2E8B68',
+        'on-success': '#111111',
+        'success-container': '#E8F5EE',
+        'on-success-container': '#17634D',
+        'warning': '#F4C95D',
+        'on-warning': '#24352E',
+        'warning-container': '#FEF8E6',
+        'on-warning-container': '#5C4300',
+        'danger': '#E56B6F',
+        'on-danger': '#1F2E28',
+        'danger-container': '#FDECEC',
+        'on-danger-container': '#7A1C20',
+        'info': '#5B9BD5',
+        'on-info': '#2F2F2F',
+        'info-container': '#EAF3FB',
+        'on-info-container': '#164A7A',
+        'neutral': '#89958E',
+        'on-neutral': '#2B2B2B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'card': '14px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+        '5xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '38px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-background text-on-background font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-30 bg-surface border-b border-border">
+    <div class="max-w-7xl mx-auto px-lg md:px-3xl h-[72px] flex items-center justify-between gap-lg">
+      <a href="#beranda" class="flex items-center gap-md">
+        <div class="w-10 h-10 rounded bg-primary-dark text-on-primary-dark flex items-center justify-center">
+          <i data-lucide="heart-pulse" class="w-5 h-5" aria-hidden="true"></i>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-headline text-title-lg text-text-primary leading-none" data-design-text-token="title-lg">LESTARI</span>
+          <span class="text-caption text-text-secondary" data-design-text-token="caption">Posyandu Ngadijayan</span>
+        </div>
+      </a>
+
+      <nav aria-label="Navigasi Utama" class="hidden md:flex items-center gap-2xl">
+        <a href="#beranda" class="font-label text-label-lg text-primary-dark" data-design-text-token="label-lg">Beranda</a>
+        <a href="#tentang" class="font-label text-label-lg text-text-secondary hover:text-primary-dark transition-colors duration-state-change" data-design-text-token="label-lg">Tentang LESTARI</a>
+        <a href="#fitur" class="font-label text-label-lg text-text-secondary hover:text-primary-dark transition-colors duration-state-change" data-design-text-token="label-lg">Fitur</a>
+        <a href="#cara-kerja" class="font-label text-label-lg text-text-secondary hover:text-primary-dark transition-colors duration-state-change" data-design-text-token="label-lg">Cara Kerja</a>
+        <a href="#kontak" class="font-label text-label-lg text-text-secondary hover:text-primary-dark transition-colors duration-state-change" data-design-text-token="label-lg">Kontak</a>
+      </nav>
+
+      <div class="flex items-center gap-md shrink-0">
+        <a href="../login/Login.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-sm h-[40px] md:h-[44px] px-md md:px-xl rounded bg-primary-dark text-on-primary-dark font-label text-label-lg hover:opacity-90 transition-colors duration-state-change whitespace-nowrap">
+          <i data-lucide="log-in" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg">Masuk Dashboard</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    <!-- Hero Section -->
+    <section id="beranda" class="bg-soft-mint border-b border-border py-4xl md:py-5xl">
+      <div class="max-w-7xl mx-auto px-lg md:px-3xl grid grid-cols-1 lg:grid-cols-12 gap-3xl items-center">
+        <div class="lg:col-span-6 flex flex-col gap-xl">
+          <div class="inline-flex items-center gap-sm self-start px-md py-xs rounded-full bg-primary-light text-on-primary-light">
+            <i data-lucide="map-pin" class="w-4 h-4" aria-hidden="true"></i>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Posyandu Lestari · Desa Ngadijayan, Kartasura</span>
+          </div>
+
+          <h1 class="font-display text-display-lg-mobile md:text-display-lg text-text-primary text-balance" data-design-text-token="display-lg">
+            Pantau Tumbuh Kembang Anak Lebih Mudah Bersama LESTARI
+          </h1>
+
+          <p class="text-body-lg text-text-secondary text-pretty max-w-prose" data-design-text-token="body-lg">
+            Solusi digital terintegrasi untuk membantu Posyandu dan orang tua memantau pertumbuhan balita secara praktis, cepat, dan terhubung melalui perangkat IoT, Kartu KMS Pintar, serta WhatsApp.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-lg pt-sm">
+            <a href="../login/Login.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-sm h-[44px] px-2xl rounded bg-primary-dark text-on-primary-dark font-label text-label-lg hover:opacity-90 transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Masuk Dashboard</span>
+              <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+            </a>
+            <a href="#tentang" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-sm h-[44px] px-2xl rounded bg-surface text-primary-dark border border-border font-label text-label-lg hover:bg-primary-light transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Pelajari LESTARI</span>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-3 gap-lg pt-lg border-t border-border">
+            <div>
+              <p class="font-headline text-headline-sm text-text-primary tabular-nums" data-design-text-token="headline-sm">142</p>
+              <p class="text-caption text-text-secondary" data-design-text-token="caption">Balita Terpantau</p>
+            </div>
+            <div>
+              <p class="font-headline text-headline-sm text-text-primary tabular-nums" data-design-text-token="headline-sm">NFC/QR</p>
+              <p class="text-caption text-text-secondary" data-design-text-token="caption">Kartu KMS Pintar</p>
+            </div>
+            <div>
+              <p class="font-headline text-headline-sm text-text-primary tabular-nums" data-design-text-token="headline-sm">IoT Sync</p>
+              <p class="text-caption text-text-secondary" data-design-text-token="caption">Timbangan &amp; Tinggi</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6">
+          <div class="bg-surface border border-border rounded-xl p-md shadow-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCwdDePLE1SJr5lXflmYI389_dIF6OLAeMZO8DTEiJxZLYoXgij1os-Ge50bKU9Uy-IPhsrvaAhiO0zfNnQFBqXByZFaDP0iMmeSqmmELWkboy8t-hPqA70TmzGerWxhrlL0L20vEQhClf-Q2uceT9wjL92sppCcaVhll6eJ7dikvVbVn-5kfqFuQpG7w8V16IKmJhcrGUnXyhox-jj03COk6WMPOZpfmWj0G09m0gs1Ibg3O094sUisxig-YoJGA" alt="Ilustrasi ibu dan balita menggunakan timbangan pintar IoT dan Kartu KMS Pintar LESTARI" class="w-full h-auto rounded-lg object-cover">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tentang LESTARI -->
+    <section id="tentang" class="py-4xl md:py-5xl bg-surface border-b border-border">
+      <div class="max-w-7xl mx-auto px-lg md:px-3xl grid grid-cols-1 lg:grid-cols-12 gap-3xl items-start">
+        <div class="lg:col-span-5 flex flex-col gap-md">
+          <h2 class="font-headline text-headline-lg text-text-primary text-balance" data-design-text-token="headline-lg">
+            Mengatasi Kendala Pencatatan Manual di Posyandu
+          </h2>
+          <p class="text-body-lg text-text-secondary text-pretty" data-design-text-token="body-lg">
+            Pencatatan buku KMS konvensional sering menghadapi risiko salah tulis, buku tertinggal, serta lambatnya penyampaian hasil pemeriksaan kepada orang tua.
+          </p>
+        </div>
+
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-xl">
+          <article class="bg-background border border-border rounded-card p-xl flex flex-col gap-sm">
+            <div class="w-10 h-10 rounded bg-danger-container text-on-danger-container flex items-center justify-center">
+              <i data-lucide="file-warning" class="w-5 h-5" aria-hidden="true"></i>
+            </div>
+            <h3 class="font-title text-title-lg text-text-primary" data-design-text-token="title-lg">Tantangan Sebelumnya</h3>
+            <p class="text-body-md text-text-secondary" data-design-text-token="body-md">
+              Rekapitulasi antropometri memakan waktu lama, rawan kesalahan hitung Z-score manual, dan data tidak langsung terhubung ke ibu di rumah.
+            </p>
+          </article>
+
+          <article class="bg-soft-mint border border-border rounded-card p-xl flex flex-col gap-sm">
+            <div class="w-10 h-10 rounded bg-success-container text-on-success-container flex items-center justify-center">
+              <i data-lucide="sparkles" class="w-5 h-5" aria-hidden="true"></i>
+            </div>
+            <h3 class="font-title text-title-lg text-text-primary" data-design-text-token="title-lg">Solusi Terintegrasi</h3>
+            <p class="text-body-md text-text-secondary" data-design-text-token="body-md">
+              Identifikasi balita lewat NFC/QR, pengukuran otomatis IoT, validasi oleh bidan/kader, serta notifikasi hasil langsung ke WhatsApp ibu.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 Fitur Unggulan -->
+    <section id="fitur" class="py-4xl md:py-5xl bg-background border-b border-border">
+      <div class="max-w-7xl mx-auto px-lg md:px-3xl flex flex-col gap-3xl">
+        <div class="max-w-2xl flex flex-col gap-sm">
+          <h2 class="font-headline text-headline-lg text-text-primary" data-design-text-token="headline-lg">
+            Enam Fitur Unggulan LESTARI
+          </h2>
+          <p class="text-body-lg text-text-secondary" data-design-text-token="body-lg">
+            Dirancang khusus untuk alur kerja Posyandu Lestari yang cepat, akurat, dan mudah dipahami seluruh keluarga.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2xl items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col gap-md h-full">
+            <div class="w-11 h-11 rounded bg-primary-light text-on-primary-light flex items-center justify-center">
+              <i data-lucide="cpu" class="w-5 h-5" aria-hidden="true"></i>
+            </div>
+            <h3 class="font-title text-title-lg text-text-primary" data-design-text-token="title-lg">Smart Stadiometer &amp; Scale</h3>
+            <p class="text-body-md text-text-secondary" data-design-text-token="body-md">
+              Perangkat IoT berbasis ESP32, Load Cell HX711, dan sensor tinggi non-kontak mengirim berat dan tinggi badan otomatis ke sistem.
+            </p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col gap-md h-full">
+            <div class="w-11 h-11 rounded bg-primary-light text-on-primary-light flex items-center justify-center">
+              <i data-lucide="credit-card" class="w-5 h-5" aria-hidden="true"></i>
+            </div>
+            <h3 class="font-title text-title-lg text-text-primary" data-design-text-token="title-lg">Smart KMS NFC/QR</h3>
+            <p class="text-body-md text-text-secondary" data-design-text-token="body-md">
+              Kartu identitas balita dengan token unik aman. Cukup tempel NFC atau pindai QR untuk membuka profil balita dalam hitungan detik.
+            </p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col gap-md h-full">
+            <div class="w-11 h-11 rounded bg-primary-light text-on-primary-light flex items-center justify-center">
+              <i data-lucide="layout-dashboard" class="w-5 h-5" aria-hidden="true"></i>
+            </div>
+            <h3 class="font-title text-title-lg text-text-primary" data-design-text-token="title-lg">Dashboard Posyandu</h3>
+            <p class="text-body-md text-text-secondary" data-design-text-token="body-md">
+              Pusat kendali bidan dan kader untuk memantau kehadiran, validasi data Z-score Permenkes RI No. 2/2020, dan grafik pertumbuhan.
+            </p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col gap-md h-full">
+            <div class="w-11 h-11 rounded bg-info-container text-on-info-container flex items-center justify-center">
+              <i data-lucide="camera" class="w-5 h-5" aria-hidden="true"></i>
+            </div>
+            <h3 class="font-title text-title-lg text-text-primary" data-design-text-token="title-lg">Web-CV Pre-Screening</h3>
+            <p class="text-body-md text-text-secondary" data-design-text-token="body-md">
+              Estimasi awal tinggi badan anak dari rumah menggunakan kamera ponsel berbasis Computer Vision sebelum validasi resmi di Posyandu.
+            </p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col gap-md h-full">
+            <div class="w-11 h-11 rounded bg-success-container text-on-success-container flex items-center justify-center">
+              <i data-lucide="message-circle" class="w-5 h-5" aria-hidden="true"></i>
+            </div>
+            <h3 class="font-title text-title-lg text-text-primary" data-design-text-token="title-lg">WhatsApp Bot Real-Time</h3>
+            <p class="text-body-md text-text-secondary" data-design-text-token="body-md">
+              Pengiriman hasil pemeriksaan tervalidasi ke WhatsApp pribadi orang tua, lengkap dengan pengingat jadwal dan menu tanya jawab.
+            </p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col gap-md h-full">
+            <div class="w-11 h-11 rounded bg-warning-container text-on-warning-container flex items-center justify-center">
+              <i data-lucide="utensils" class="w-5 h-5" aria-hidden="true"></i>
+            </div>
+            <h3 class="font-title text-title-lg text-text-primary" data-design-text-token="title-lg">Kalkulator MPASI Hemat</h3>
+            <p class="text-body-md text-text-secondary" data-design-text-token="body-md">
+              Rekomendasi ide menu MPASI bergizi sesuai anggaran keluarga dan bahan pangan lokal sekitar Kartasura seperti telur, lele, dan tempe.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cara Kerja Sistem -->
+    <section id="cara-kerja" class="py-4xl md:py-5xl bg-surface border-b border-border">
+      <div class="max-w-7xl mx-auto px-lg md:px-3xl flex flex-col gap-3xl">
+        <div class="max-w-2xl flex flex-col gap-sm">
+          <h2 class="font-headline text-headline-lg text-text-primary" data-design-text-token="headline-lg">
+            Alur Kerja Sistem Terpadu
+          </h2>
+          <p class="text-body-lg text-text-secondary" data-design-text-token="body-lg">
+            Setiap pengukuran melalui proses validasi tenaga kesehatan sebelum tersimpan final dan dikirim ke orang tua.
+          </p>
+        </div>
+
+        <!-- Alur Utama Posyandu -->
+        <div class="bg-soft-mint border border-border rounded-card p-2xl flex flex-col gap-lg">
+          <div class="flex items-center gap-sm">
+            <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">
+              Alur Utama di Posyandu
+            </span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-md">
+            <div class="bg-surface border border-border rounded p-md flex flex-col gap-xs">
+              <span class="text-caption font-semibold text-primary-dark" data-design-text-token="caption">1. Kartu KMS</span>
+              <span class="text-body-md text-text-primary font-medium" data-design-text-token="body-md">Tap NFC / Scan QR</span>
+            </div>
+            <div class="bg-surface border border-border rounded p-md flex flex-col gap-xs">
+              <span class="text-caption font-semibold text-primary-dark" data-design-text-token="caption">2. Perangkat IoT</span>
+              <span class="text-body-md text-text-primary font-medium" data-design-text-token="body-md">Timbang &amp; Ukur</span>
+            </div>
+            <div class="bg-surface border border-border rounded p-md flex flex-col gap-xs">
+              <span class="text-caption font-semibold text-primary-dark" data-design-text-token="caption">3. Kirim Data</span>
+              <span class="text-body-md text-text-primary font-medium" data-design-text-token="body-md">ESP32 ke Cloud</span>
+            </div>
+            <div class="bg-surface border border-border rounded p-md flex flex-col gap-xs">
+              <span class="text-caption font-semibold text-primary-dark" data-design-text-token="caption">4. Hitung Z-Score</span>
+              <span class="text-body-md text-text-primary font-medium" data-design-text-token="body-md">Permenkes 2/2020</span>
+            </div>
+            <div class="bg-surface border border-border rounded p-md flex flex-col gap-xs">
+              <span class="text-caption font-semibold text-primary-dark" data-design-text-token="caption">5. Validasi</span>
+              <span class="text-body-md text-text-primary font-medium" data-design-text-token="body-md">Cek Bidan / Kader</span>
+            </div>
+            <div class="bg-surface border border-border rounded p-md flex flex-col gap-xs">
+              <span class="text-caption font-semibold text-primary-dark" data-design-text-token="caption">6. Dashboard</span>
+              <span class="text-body-md text-text-primary font-medium" data-design-text-token="body-md">Update Grafik Ibu</span>
+            </div>
+            <div class="bg-surface border border-border rounded p-md flex flex-col gap-xs">
+              <span class="text-caption font-semibold text-primary-dark" data-design-text-token="caption">7. WhatsApp</span>
+              <span class="text-body-md text-text-primary font-medium" data-design-text-token="body-md">Notifikasi Pribadi</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alur Alternatif Web-CV -->
+        <div class="bg-background border border-border rounded-card p-2xl flex flex-col gap-lg">
+          <div class="flex items-center gap-sm">
+            <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-info-container text-on-info-container font-label text-label-sm" data-design-text-token="label-sm">
+              Alur Alternatif Pemantauan di Rumah
+            </span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-md">
+            <div class="bg-surface border border-border rounded p-md flex flex-col gap-xs">
+              <span class="text-caption font-semibold text-on-info-container" data-design-text-token="caption">1. Orang Tua</span>
+              <span class="text-body-md text-text-primary font-medium" data-design-text-token="body-md">Buka Web-CV</span>
+            </div>
+            <div class="bg-surface border border-border rounded p-md flex flex-col gap-xs">
+              <span class="text-caption font-semibold text-on-info-container" data-design-text-token="caption">2. Kamera Ponsel</span>
+              <span class="text-body-md text-text-primary font-medium" data-design-text-token="body-md">Deteksi Titik Tubuh</span>
+            </div>
+            <div class="bg-surface border border-border rounded p-md flex flex-col gap-xs">
+              <span class="text-caption font-semibold text-on-info-container" data-design-text-token="caption">3. Estimasi Awal</span>
+              <span class="text-body-md text-text-primary font-medium" data-design-text-token="body-md">Perkiraan Tinggi</span>
+            </div>
+            <div class="bg-surface border border-border rounded p-md flex flex-col gap-xs">
+              <span class="text-caption font-semibold text-on-info-container" data-design-text-token="caption">4. Validasi Petugas</span>
+              <span class="text-body-md text-text-primary font-medium" data-design-text-token="body-md">Verifikasi Posyandu</span>
+            </div>
+            <div class="bg-surface border border-border rounded p-md flex flex-col gap-xs">
+              <span class="text-caption font-semibold text-on-info-container" data-design-text-token="caption">5. Database</span>
+              <span class="text-body-md text-text-primary font-medium" data-design-text-token="body-md">Riwayat Pertumbuhan</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer id="kontak" class="bg-primary-dark text-on-primary-dark py-3xl">
+    <div class="max-w-7xl mx-auto px-lg md:px-3xl grid grid-cols-1 md:grid-cols-3 gap-2xl">
+      <div class="flex flex-col gap-sm">
+        <div class="flex items-center gap-sm">
+          <i data-lucide="heart-pulse" class="w-5 h-5" aria-hidden="true"></i>
+          <span class="font-headline text-title-lg" data-design-text-token="title-lg">LESTARI</span>
+        </div>
+        <p class="text-body-md opacity-90" data-design-text-token="body-md">
+          Sistem Pintar Layanan Elektronik Pemantauan Stunting Terintegrasi untuk Posyandu dan keluarga Indonesia.
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-xs">
+        <h3 class="font-label text-label-lg" data-design-text-token="label-lg">Lokasi Implementasi</h3>
+        <p class="text-body-md opacity-90" data-design-text-token="body-md">Posyandu Lestari</p>
+        <p class="text-body-md opacity-90" data-design-text-token="body-md">Desa Ngadijayan, Kecamatan Kartasura</p>
+      </div>
+
+      <div class="flex flex-col gap-xs">
+        <h3 class="font-label text-label-lg" data-design-text-token="label-lg">Kontak &amp; Layanan</h3>
+        <p class="text-body-md opacity-90" data-design-text-token="body-md">WhatsApp Layanan: +62 812-0000-1122</p>
+        <p class="text-body-md opacity-90" data-design-text-token="body-md">Email: posyandu.ngadijayan@lestari.id</p>
+      </div>
+    </div>
+    <div class="max-w-7xl mx-auto px-lg md:px-3xl mt-2xl pt-xl border-t border-primary flex flex-col sm:flex-row justify-between items-center gap-sm">
+      <p class="text-caption opacity-80" data-design-text-token="caption">© 2026 LESTARI — Posyandu Lestari Desa Ngadijayan. Seluruh hak cipta dilindungi.</p>
+    </div>
+  </footer>
+
+
+
+</body></html>

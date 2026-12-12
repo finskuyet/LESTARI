@@ -1,0 +1,31 @@
+{
+  "name": "lestari-integrated-stunting-platform",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^1.4.0",
+    "@supabase/supabase-js": "^2.49.4",
+    "@techstark/opencv-js": "^5.0.0-release.1",
+    "html5-qrcode": "^2.3.9",
+    "lucide-react": "^0.487.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router-dom": "^7.4.0",
+    "recharts": "^2.15.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/forms": "^0.5.10",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.21",
+    "postcss": "^8.4.53",
+    "tailwindcss": "^3.4.17",
+    "vite": "^6.2.3"
+  }
+}

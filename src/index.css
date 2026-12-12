@@ -1,0 +1,191 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================================
+   LESTARI Theme Tokens: Mode Terang (Light), Mode Gelap (Dark), Mode Malam (Night)
+   ============================================================================ */
+
+:root,
+html[data-theme='light'] {
+  color-scheme: light;
+  --color-primary: 46 139 104;
+  --color-on-primary: 17 17 17;
+  --color-primary-dark: 23 99 77;
+  --color-on-primary-dark: 255 255 255;
+  --color-primary-light: 232 245 238;
+  --color-on-primary-light: 23 99 77;
+  --color-soft-mint: 242 250 245;
+  --color-on-soft-mint: 36 53 46;
+  --color-background: 247 249 247;
+  --color-on-background: 36 53 46;
+  --color-surface: 255 255 255;
+  --color-on-surface: 36 53 46;
+  --color-surface-variant: 242 250 245;
+  --color-on-surface-variant: 104 117 110;
+  --color-text-primary: 36 53 46;
+  --color-text-secondary: 103 117 109;
+  --color-border: 229 235 231;
+  --color-disabled: 170 181 174;
+  --color-success: 46 139 104;
+  --color-on-success: 17 17 17;
+  --color-success-container: 232 245 238;
+  --color-on-success-container: 23 99 77;
+  --color-warning: 244 201 93;
+  --color-on-warning: 36 53 46;
+  --color-warning-container: 254 248 230;
+  --color-on-warning-container: 92 67 0;
+  --color-danger: 229 107 111;
+  --color-on-danger: 31 46 40;
+  --color-danger-container: 253 236 236;
+  --color-on-danger-container: 122 28 32;
+  --color-info: 91 155 213;
+  --color-on-info: 47 47 47;
+  --color-info-container: 234 243 251;
+  --color-on-info-container: 22 74 122;
+  --color-neutral: 137 149 142;
+  --color-on-neutral: 43 43 43;
+}
+
+/* Mode Gelap (Dark Mode — Modern Healthcare Emerald Dark) */
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --color-primary: 60 179 134;
+  --color-on-primary: 13 21 18;
+  --color-primary-dark: 46 139 104;
+  --color-on-primary-dark: 255 255 255;
+  --color-primary-light: 24 56 44;
+  --color-on-primary-light: 167 235 207;
+  --color-soft-mint: 21 34 29;
+  --color-on-soft-mint: 232 243 238;
+  --color-background: 13 21 18;
+  --color-on-background: 232 243 238;
+  --color-surface: 20 32 28;
+  --color-on-surface: 232 243 238;
+  --color-surface-variant: 25 40 34;
+  --color-on-surface-variant: 156 177 167;
+  --color-text-primary: 234 244 239;
+  --color-text-secondary: 154 176 165;
+  --color-border: 37 56 48;
+  --color-disabled: 98 118 109;
+  --color-success: 60 179 134;
+  --color-on-success: 13 21 18;
+  --color-success-container: 22 54 42;
+  --color-on-success-container: 146 230 194;
+  --color-warning: 244 201 93;
+  --color-on-warning: 25 22 14;
+  --color-warning-container: 58 46 18;
+  --color-on-warning-container: 248 214 123;
+  --color-danger: 229 107 111;
+  --color-on-danger: 255 255 255;
+  --color-danger-container: 62 24 27;
+  --color-on-danger-container: 247 166 170;
+  --color-info: 112 175 232;
+  --color-on-info: 13 21 18;
+  --color-info-container: 20 43 66;
+  --color-on-info-container: 156 205 245;
+  --color-neutral: 137 149 142;
+  --color-on-neutral: 232 243 238;
+}
+
+/* Mode Malam (Night Mode — Warm Low Blue Light Eye-Comfort) */
+html[data-theme='night'] {
+  color-scheme: dark;
+  --color-primary: 102 172 138;
+  --color-on-primary: 20 17 14;
+  --color-primary-dark: 69 138 108;
+  --color-on-primary-dark: 252 248 240;
+  --color-primary-light: 44 41 31;
+  --color-on-primary-light: 232 211 162;
+  --color-soft-mint: 34 30 25;
+  --color-on-soft-mint: 240 230 212;
+  --color-background: 20 17 14;
+  --color-on-background: 240 230 212;
+  --color-surface: 30 26 22;
+  --color-on-surface: 240 230 212;
+  --color-surface-variant: 38 33 27;
+  --color-on-surface-variant: 184 169 148;
+  --color-text-primary: 242 232 214;
+  --color-text-secondary: 184 169 148;
+  --color-border: 56 49 41;
+  --color-disabled: 122 110 96;
+  --color-success: 102 172 138;
+  --color-on-success: 20 17 14;
+  --color-success-container: 34 48 39;
+  --color-on-success-container: 178 224 196;
+  --color-warning: 232 188 94;
+  --color-on-warning: 28 22 14;
+  --color-warning-container: 58 44 20;
+  --color-on-warning-container: 244 210 132;
+  --color-danger: 224 116 112;
+  --color-on-danger: 252 248 240;
+  --color-danger-container: 61 28 28;
+  --color-on-danger-container: 242 174 172;
+  --color-info: 136 174 210;
+  --color-on-info: 20 17 14;
+  --color-info-container: 34 41 52;
+  --color-on-info-container: 186 208 232;
+  --color-neutral: 152 142 128;
+  --color-on-neutral: 240 230 212;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: rgb(var(--color-background));
+    color: rgb(var(--color-text-primary));
+    font-family: "Inter", sans-serif;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  /* Pastikan elemen input, textarea, dan select mengikuti warna tema */
+  input:not([type='checkbox']):not([type='radio']),
+  textarea,
+  select {
+    background-color: rgb(var(--color-surface));
+    color: rgb(var(--color-text-primary));
+  }
+
+  /* Pastikan ikon panah dropdown <select> tidak pernah menumpuk teks di seluruh halaman */
+  select {
+    padding-right: 2.5rem !important;
+    background-position: right 0.7rem center !important;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom subtle scrollbars matching active theme */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgb(var(--color-background));
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--color-border));
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--color-disabled));
+}
+
+@media print {
+  aside,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+}

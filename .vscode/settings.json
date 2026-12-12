@@ -1,0 +1,14 @@
+{
+  "files.exclude": {
+    "**/.env": true,
+    "**/.env.local": true,
+    "**/.env.*.local": true,
+    "**/.env.production": true,
+    "**/.env.development": true
+  },
+  "search.exclude": {
+    "**/.env": true,
+    "**/.env.local": true,
+    "**/.env.*.local": true
+  }
+}

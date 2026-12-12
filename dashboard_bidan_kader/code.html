@@ -1,0 +1,472 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Bidan &amp; Kader — LESTARI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2E8B68',
+        'on-primary': '#111111',
+        'primary-dark': '#17634D',
+        'on-primary-dark': '#FFFFFF',
+        'primary-light': '#E8F5EE',
+        'on-primary-light': '#17634D',
+        'soft-mint': '#F2FAF5',
+        'on-soft-mint': '#24352E',
+        'background': '#F7F9F7',
+        'on-background': '#24352E',
+        'surface': '#FFFFFF',
+        'on-surface': '#24352E',
+        'surface-variant': '#F2FAF5',
+        'on-surface-variant': '#68756E',
+        'text-primary': '#24352E',
+        'text-secondary': '#67756D',
+        'border': '#E5EBE7',
+        'disabled': '#AAB5AE',
+        'success': '#2E8B68',
+        'on-success': '#111111',
+        'success-container': '#E8F5EE',
+        'on-success-container': '#17634D',
+        'warning': '#F4C95D',
+        'on-warning': '#24352E',
+        'warning-container': '#FEF8E6',
+        'on-warning-container': '#5C4300',
+        'danger': '#E56B6F',
+        'on-danger': '#1F2E28',
+        'danger-container': '#FDECEC',
+        'on-danger-container': '#7A1C20',
+        'info': '#5B9BD5',
+        'on-info': '#2F2F2F',
+        'info-container': '#EAF3FB',
+        'on-info-container': '#164A7A',
+        'neutral': '#89958E',
+        'on-neutral': '#2B2B2B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'card': '14px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+        '5xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '38px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      const filterBtns = document.querySelectorAll('[data-period-btn]');
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          filterBtns.forEach(b => {
+            const active = b === btn;
+            b.className = active
+              ? 'px-md py-xs rounded bg-primary-dark text-on-primary-dark font-label text-label-sm'
+              : 'px-md py-xs rounded bg-surface border border-border text-text-secondary hover:text-text-primary font-label text-label-sm';
+          });
+        });
+      });
+    });
+  </script>
+</head>
+<body class="bg-background text-on-background font-body min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Sidebar Petugas (250px) -->
+  <aside class="hidden lg:flex flex-col w-[250px] shrink-0 min-h-[1024px] bg-surface border-r border-border" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="h-[72px] px-xl flex items-center gap-md border-b border-border">
+      <div class="w-9 h-9 rounded bg-primary-dark text-on-primary-dark flex items-center justify-center">
+        <i data-lucide="heart-pulse" class="w-5 h-5" aria-hidden="true"></i>
+      </div>
+      <div>
+        <p class="font-headline text-title-lg text-text-primary leading-none" data-design-text-token="title-lg">LESTARI</p>
+        <p class="text-caption text-text-secondary" data-design-text-token="caption">Panel Petugas</p>
+      </div>
+    </div>
+
+    <nav aria-label="Menu Petugas" class="flex-1 p-md flex flex-col gap-xs overflow-y-auto">
+      <a href="../dashboard-petugas/DashboardPetugas.html" class="flex items-center gap-md px-md py-sm rounded bg-primary-light text-on-primary-light font-label text-label-lg">
+        <i data-lucide="layout-dashboard" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Dashboard</span>
+      </a>
+      <a href="#data-balita" class="flex items-center gap-md px-md py-sm rounded text-text-secondary hover:bg-soft-mint hover:text-text-primary font-label text-label-lg">
+        <i data-lucide="baby" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Data Balita</span>
+      </a>
+      <a href="../pemeriksaan-antropometri/PemeriksaanAntropometri.html" class="flex items-center gap-md px-md py-sm rounded text-text-secondary hover:bg-soft-mint hover:text-text-primary font-label text-label-lg">
+        <i data-lucide="clipboard-plus" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Pemeriksaan</span>
+      </a>
+      <a href="../pemeriksaan-antropometri/PemeriksaanAntropometri.html#scan-kms" class="flex items-center gap-md px-md py-sm rounded text-text-secondary hover:bg-soft-mint hover:text-text-primary font-label text-label-lg">
+        <i data-lucide="scan-line" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Scan Kartu KMS</span>
+      </a>
+      <a href="#riwayat" class="flex items-center gap-md px-md py-sm rounded text-text-secondary hover:bg-soft-mint hover:text-text-primary font-label text-label-lg">
+        <i data-lucide="trending-up" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Riwayat Pertumbuhan</span>
+      </a>
+      <a href="#status-gizi" class="flex items-center gap-md px-md py-sm rounded text-text-secondary hover:bg-soft-mint hover:text-text-primary font-label text-label-lg">
+        <i data-lucide="heart-pulse" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Status Gizi</span>
+      </a>
+      <a href="#webcv" class="flex items-center gap-md px-md py-sm rounded text-text-secondary hover:bg-soft-mint hover:text-text-primary font-label text-label-lg">
+        <i data-lucide="camera" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Web-CV Pre-Screening</span>
+      </a>
+      <a href="#kehadiran" class="flex items-center gap-md px-md py-sm rounded text-text-secondary hover:bg-soft-mint hover:text-text-primary font-label text-label-lg">
+        <i data-lucide="users" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Monitoring Kehadiran</span>
+      </a>
+      <a href="#jadwal" class="flex items-center gap-md px-md py-sm rounded text-text-secondary hover:bg-soft-mint hover:text-text-primary font-label text-label-lg">
+        <i data-lucide="calendar-days" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Jadwal Posyandu</span>
+      </a>
+      <a href="#laporan" class="flex items-center gap-md px-md py-sm rounded text-text-secondary hover:bg-soft-mint hover:text-text-primary font-label text-label-lg">
+        <i data-lucide="file-text" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Laporan</span>
+      </a>
+      <a href="#notifikasi" class="flex items-center justify-between px-md py-sm rounded text-text-secondary hover:bg-soft-mint hover:text-text-primary font-label text-label-lg">
+        <span class="flex items-center gap-md">
+          <i data-lucide="bell" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg">Notifikasi</span>
+        </span>
+        <span class="px-sm py-xs rounded-full bg-warning-container text-on-warning-container text-label-sm tabular-nums" data-design-text-token="label-sm">6</span>
+      </a>
+      <a href="#pengaturan" class="flex items-center gap-md px-md py-sm rounded text-text-secondary hover:bg-soft-mint hover:text-text-primary font-label text-label-lg">
+        <i data-lucide="settings" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Pengaturan</span>
+      </a>
+    </nav>
+
+    <div class="p-md border-t border-border">
+      <a href="../login/Login.html" class="flex items-center gap-md px-md py-sm rounded text-on-danger-container hover:bg-danger-container font-label text-label-lg">
+        <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Keluar</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Topbar (72px) -->
+    <header class="h-[72px] bg-surface border-b border-border px-lg lg:px-3xl flex items-center justify-between gap-lg">
+      <div class="flex items-center gap-md">
+        <h1 class="font-headline text-headline-sm text-text-primary" data-design-text-token="headline-sm">Dashboard Bidan &amp; Kader</h1>
+      </div>
+
+      <div class="flex items-center gap-lg">
+        <div class="hidden sm:flex items-center gap-xs px-md py-xs rounded-full bg-success-container text-on-success-container">
+          <i data-lucide="wifi" class="w-3.5 h-3.5" aria-hidden="true"></i>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">IoT Posyandu Online</span>
+        </div>
+
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifikasi" class="inline-flex items-center justify-center w-[40px] h-[40px] rounded bg-surface border border-border text-text-primary hover:bg-soft-mint">
+          <i data-lucide="bell" class="w-4 h-4" aria-hidden="true"></i>
+        </button>
+
+        <div class="flex items-center gap-sm pl-md border-l border-border">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrA0yd5nBAQXbwSUClRGOZRT2rh-NnXTbC1VDuea4z4h2v-zDtdFAqTLYFLHUu1ZgUt9pDyljx13Bd6_s17voR4vKu7nx-8Phb0oNR4BRdqRQuthuP8bluuvCJNVHMKi8Km0nAm6C2t75teA9fT7RRqYDlgADifd2q2PonrmEXNKAWdp7cFPhuW1mUPMk2DiG0iyS1JXzJtw3fM2GxQjKHGgtStd6kUexcVwWlo76DVRP2LWTkiTjFXx3TA" alt="Foto Bidan Rina Kusuma" class="w-9 h-9 rounded-full object-cover border border-border">
+          <div class="hidden md:flex flex-col">
+            <span class="font-label text-label-sm text-text-primary" data-design-text-token="label-sm">Bidan Rina Kusuma</span>
+            <span class="text-caption text-text-secondary" data-design-text-token="caption">Posyandu Lestari</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 p-lg lg:p-3xl flex flex-col gap-2xl">
+      <!-- Period Filter & Quick Action -->
+      <div class="flex flex-wrap items-center justify-between gap-md">
+        <div class="flex flex-wrap items-center gap-sm">
+          <button type="button" data-period-btn class="px-md py-xs rounded bg-primary-dark text-on-primary-dark font-label text-label-sm" data-design-text-token="label-sm">Bulan Ini</button>
+          <button type="button" data-period-btn class="px-md py-xs rounded bg-surface border border-border text-text-secondary hover:text-text-primary font-label text-label-sm" data-design-text-token="label-sm">Hari Ini</button>
+          <button type="button" data-period-btn class="px-md py-xs rounded bg-surface border border-border text-text-secondary hover:text-text-primary font-label text-label-sm" data-design-text-token="label-sm">Minggu Ini</button>
+          <button type="button" data-period-btn class="px-md py-xs rounded bg-surface border border-border text-text-secondary hover:text-text-primary font-label text-label-sm" data-design-text-token="label-sm">Rentang Tanggal</button>
+        </div>
+
+        <a href="../pemeriksaan-antropometri/PemeriksaanAntropometri.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-sm h-[44px] px-xl rounded bg-primary-dark text-on-primary-dark font-label text-label-lg hover:opacity-90">
+          <i data-lucide="scan-line" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg">Mulai Pemeriksaan / Scan KMS</span>
+        </a>
+      </div>
+
+      <!-- Summary Metric Cards -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-xl">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col gap-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-body-md text-text-secondary" data-design-text-token="body-md">Total Balita Terdaftar</span>
+            <div class="w-9 h-9 rounded bg-primary-light text-on-primary-light flex items-center justify-center">
+              <i data-lucide="baby" class="w-4 h-4" aria-hidden="true"></i>
+            </div>
+          </div>
+          <p class="font-headline text-headline-lg text-text-primary tabular-nums" data-design-text-token="headline-lg">142</p>
+          <span class="text-caption text-text-secondary" data-design-text-token="caption">Desa Ngadijayan, Kartasura</span>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col gap-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-body-md text-text-secondary" data-design-text-token="body-md">Diperiksa Bulan Ini</span>
+            <div class="w-9 h-9 rounded bg-success-container text-on-success-container flex items-center justify-center">
+              <i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i>
+            </div>
+          </div>
+          <p class="font-headline text-headline-lg text-text-primary tabular-nums" data-design-text-token="headline-lg">118</p>
+          <span class="text-caption text-on-success-container" data-design-text-token="caption">83,1% cakupan Desember 2026</span>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col gap-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-body-md text-text-secondary" data-design-text-token="body-md">Menunggu Validasi</span>
+            <div class="w-9 h-9 rounded bg-warning-container text-on-warning-container flex items-center justify-center">
+              <i data-lucide="alert-triangle" class="w-4 h-4" aria-hidden="true"></i>
+            </div>
+          </div>
+          <p class="font-headline text-headline-lg text-text-primary tabular-nums" data-design-text-token="headline-lg">6</p>
+          <span class="text-caption text-on-warning-container" data-design-text-token="caption">4 IoT Posyandu · 2 Web-CV</span>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col gap-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-body-md text-text-secondary" data-design-text-token="body-md">Perlu Tindak Lanjut</span>
+            <div class="w-9 h-9 rounded bg-danger-container text-on-danger-container flex items-center justify-center">
+              <i data-lucide="alert-circle" class="w-4 h-4" aria-hidden="true"></i>
+            </div>
+          </div>
+          <p class="font-headline text-headline-lg text-text-primary tabular-nums" data-design-text-token="headline-lg">5</p>
+          <span class="text-caption text-on-danger-container" data-design-text-token="caption">24 balita belum diperiksa</span>
+        </article>
+      </section>
+
+      <!-- Charts & Distribution Row -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-xl">
+        <!-- Monthly Checkups Bar Chart -->
+        <article class="lg:col-span-7 bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col gap-lg">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-title text-title-lg text-text-primary" data-design-text-token="title-lg">Pemeriksaan Bulanan (2026)</h2>
+              <p class="text-caption text-text-secondary" data-design-text-token="caption">Jumlah balita yang ditimbang dan diukur per bulan</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-6 gap-md items-end h-[180px] pt-lg">
+            <div class="flex flex-col items-center gap-xs h-full justify-end">
+              <span class="text-caption text-text-secondary tabular-nums" data-design-text-token="caption">98</span>
+              <div class="w-full max-w-[40px] bg-primary-light rounded-t h-[65%]"></div>
+              <span class="text-caption text-text-secondary" data-design-text-token="caption">Jul</span>
+            </div>
+            <div class="flex flex-col items-center gap-xs h-full justify-end">
+              <span class="text-caption text-text-secondary tabular-nums" data-design-text-token="caption">105</span>
+              <div class="w-full max-w-[40px] bg-primary-light rounded-t h-[72%]"></div>
+              <span class="text-caption text-text-secondary" data-design-text-token="caption">Agu</span>
+            </div>
+            <div class="flex flex-col items-center gap-xs h-full justify-end">
+              <span class="text-caption text-text-secondary tabular-nums" data-design-text-token="caption">112</span>
+              <div class="w-full max-w-[40px] bg-primary-light rounded-t h-[78%]"></div>
+              <span class="text-caption text-text-secondary" data-design-text-token="caption">Sep</span>
+            </div>
+            <div class="flex flex-col items-center gap-xs h-full justify-end">
+              <span class="text-caption text-text-secondary tabular-nums" data-design-text-token="caption">109</span>
+              <div class="w-full max-w-[40px] bg-primary-light rounded-t h-[75%]"></div>
+              <span class="text-caption text-text-secondary" data-design-text-token="caption">Okt</span>
+            </div>
+            <div class="flex flex-col items-center gap-xs h-full justify-end">
+              <span class="text-caption text-text-secondary tabular-nums" data-design-text-token="caption">124</span>
+              <div class="w-full max-w-[40px] bg-primary-light rounded-t h-[86%]"></div>
+              <span class="text-caption text-text-secondary" data-design-text-token="caption">Nov</span>
+            </div>
+            <div class="flex flex-col items-center gap-xs h-full justify-end">
+              <span class="text-caption font-semibold text-primary-dark tabular-nums" data-design-text-token="caption">118</span>
+              <div class="w-full max-w-[40px] bg-primary-dark rounded-t h-[82%]"></div>
+              <span class="text-caption font-semibold text-primary-dark" data-design-text-token="caption">Des</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Status Gizi Distribution -->
+        <article class="lg:col-span-5 bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col justify-between gap-lg">
+          <div>
+            <h2 class="font-title text-title-lg text-text-primary" data-design-text-token="title-lg">Distribusi Status Pemantauan</h2>
+            <p class="text-caption text-text-secondary" data-design-text-token="caption">Berdasarkan data tervalidasi bulan Desember 2026</p>
+          </div>
+
+          <div class="flex flex-col gap-md">
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-xs text-body-md font-medium text-text-primary" data-design-text-token="body-md">
+                  <i data-lucide="check-circle-2" class="w-4 h-4 text-primary-dark" aria-hidden="true"></i>
+                  Normal
+                </span>
+                <span class="font-label text-label-lg text-text-primary tabular-nums" data-design-text-token="label-lg">121 balita (85%)</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-background overflow-hidden">
+                <div class="h-full bg-primary-dark rounded-full w-[85%]"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-xs text-body-md font-medium text-text-primary" data-design-text-token="body-md">
+                  <i data-lucide="alert-triangle" class="w-4 h-4 text-on-warning-container" aria-hidden="true"></i>
+                  Waspada / Perlu Pemantauan
+                </span>
+                <span class="font-label text-label-lg text-text-primary tabular-nums" data-design-text-token="label-lg">16 balita (11%)</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-background overflow-hidden">
+                <div class="h-full bg-warning rounded-full w-[11%]"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-xs text-body-md font-medium text-text-primary" data-design-text-token="body-md">
+                  <i data-lucide="alert-circle" class="w-4 h-4 text-on-danger-container" aria-hidden="true"></i>
+                  Perlu Tindak Lanjut
+                </span>
+                <span class="font-label text-label-lg text-text-primary tabular-nums" data-design-text-token="label-lg">5 balita (4%)</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-background overflow-hidden">
+                <div class="h-full bg-danger rounded-full w-[4%]"></div>
+              </div>
+            </div>
+          </div>
+
+          <p class="text-caption text-text-secondary" data-design-text-token="caption">
+            * Hasil perhitungan Z-score mengacu pada Permenkes RI No. 2 Tahun 2020 sebagai alat bantu pemantauan.
+          </p>
+        </article>
+      </section>
+
+      <!-- Recent Checkups Table -->
+      <section class="flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-title text-title-lg text-text-primary" data-design-text-token="title-lg">Pemeriksaan Terbaru &amp; Antrean Validasi</h2>
+          <a href="../pemeriksaan-antropometri/PemeriksaanAntropometri.html" class="font-label text-label-lg text-primary-dark hover:underline" data-design-text-token="label-lg">Lihat Semua</a>
+        </div>
+
+        <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="bg-surface border border-border rounded-card overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-soft-mint border-b border-border">
+                <tr>
+                  <th scope="col" class="px-lg py-md font-label text-label-sm text-text-secondary uppercase tracking-wider" data-design-text-token="label-sm">ID Balita</th>
+                  <th scope="col" class="px-lg py-md font-label text-label-sm text-text-secondary uppercase tracking-wider" data-design-text-token="label-sm">Nama Balita</th>
+                  <th scope="col" class="px-lg py-md font-label text-label-sm text-text-secondary uppercase tracking-wider" data-design-text-token="label-sm">Orang Tua</th>
+                  <th scope="col" class="px-lg py-md font-label text-label-sm text-text-secondary uppercase tracking-wider" data-design-text-token="label-sm">Berat / Tinggi</th>
+                  <th scope="col" class="px-lg py-md font-label text-label-sm text-text-secondary uppercase tracking-wider" data-design-text-token="label-sm">Sumber</th>
+                  <th scope="col" class="px-lg py-md font-label text-label-sm text-text-secondary uppercase tracking-wider" data-design-text-token="label-sm">Status</th>
+                  <th scope="col" class="px-lg py-md font-label text-label-sm text-text-secondary uppercase tracking-wider" data-design-text-token="label-sm">Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border bg-surface">
+                <tr class="hover:bg-soft-mint">
+                  <td class="px-lg py-md text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">LST-0001</td>
+                  <td class="px-lg py-md text-body-md font-semibold text-text-primary" data-design-text-token="body-md">Alya Putri</td>
+                  <td class="px-lg py-md text-body-md text-text-secondary" data-design-text-token="body-md">Siti Rahma</td>
+                  <td class="px-lg py-md text-body-md text-text-primary tabular-nums" data-design-text-token="body-md">10,2 kg / 78 cm</td>
+                  <td class="px-lg py-md text-body-md text-text-secondary" data-design-text-token="body-md">IoT Posyandu</td>
+                  <td class="px-lg py-md">
+                    <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">
+                      <i data-lucide="alert-triangle" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                      Menunggu Validasi
+                    </span>
+                  </td>
+                  <td class="px-lg py-md">
+                    <a href="../pemeriksaan-antropometri/PemeriksaanAntropometri.html" class="font-label text-label-sm text-primary-dark hover:underline" data-design-text-token="label-sm">Validasi</a>
+                  </td>
+                </tr>
+                <tr class="hover:bg-soft-mint">
+                  <td class="px-lg py-md text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">LST-0008</td>
+                  <td class="px-lg py-md text-body-md font-semibold text-text-primary" data-design-text-token="body-md">Dimas Pratama</td>
+                  <td class="px-lg py-md text-body-md text-text-secondary" data-design-text-token="body-md">Dewi Lestari</td>
+                  <td class="px-lg py-md text-body-md text-text-primary tabular-nums" data-design-text-token="body-md">11,8 kg / 84 cm</td>
+                  <td class="px-lg py-md text-body-md text-text-secondary" data-design-text-token="body-md">IoT Posyandu</td>
+                  <td class="px-lg py-md">
+                    <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                      Sudah Divalidasi
+                    </span>
+                  </td>
+                  <td class="px-lg py-md">
+                    <a href="#detail" class="font-label text-label-sm text-primary-dark hover:underline" data-design-text-token="label-sm">Detail</a>
+                  </td>
+                </tr>
+                <tr class="hover:bg-soft-mint">
+                  <td class="px-lg py-md text-body-md text-text-secondary tabular-nums" data-design-text-token="body-md">LST-0014</td>
+                  <td class="px-lg py-md text-body-md font-semibold text-text-primary" data-design-text-token="body-md">Nadia Azzahra</td>
+                  <td class="px-lg py-md text-body-md text-text-secondary" data-design-text-token="body-md">Rina Wati</td>
+                  <td class="px-lg py-md text-body-md text-text-primary tabular-nums" data-design-text-token="body-md">- / 74,5 cm (Est.)</td>
+                  <td class="px-lg py-md text-body-md text-text-secondary" data-design-text-token="body-md">Web-CV Rumah</td>
+                  <td class="px-lg py-md">
+                    <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-info-container text-on-info-container font-label text-label-sm" data-design-text-token="label-sm">
+                      <i data-lucide="camera" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                      Perlu Validasi Posyandu
+                    </span>
+                  </td>
+                  <td class="px-lg py-md">
+                    <a href="#webcv-review" class="font-label text-label-sm text-primary-dark hover:underline" data-design-text-token="label-sm">Tinjau</a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+
+
+</body></html>

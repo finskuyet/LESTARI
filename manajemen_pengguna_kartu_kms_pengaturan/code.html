@@ -1,0 +1,249 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manajemen Pengguna, Kartu KMS &amp; Pengaturan — LESTARI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2E8B68',
+        'on-primary': '#111111',
+        'primary-dark': '#17634D',
+        'on-primary-dark': '#FFFFFF',
+        'primary-light': '#E8F5EE',
+        'on-primary-light': '#17634D',
+        'soft-mint': '#F2FAF5',
+        'on-soft-mint': '#24352E',
+        'background': '#F7F9F7',
+        'on-background': '#24352E',
+        'surface': '#FFFFFF',
+        'on-surface': '#24352E',
+        'surface-variant': '#F2FAF5',
+        'on-surface-variant': '#68756E',
+        'text-primary': '#24352E',
+        'text-secondary': '#67756D',
+        'border': '#E5EBE7',
+        'disabled': '#AAB5AE',
+        'success': '#2E8B68',
+        'on-success': '#111111',
+        'success-container': '#E8F5EE',
+        'on-success-container': '#17634D',
+        'warning': '#F4C95D',
+        'on-warning': '#24352E',
+        'warning-container': '#FEF8E6',
+        'on-warning-container': '#5C4300',
+        'danger': '#E56B6F',
+        'on-danger': '#1F2E28',
+        'danger-container': '#FDECEC',
+        'on-danger-container': '#7A1C20',
+        'info': '#5B9BD5',
+        'on-info': '#2F2F2F',
+        'info-container': '#EAF3FB',
+        'on-info-container': '#164A7A',
+        'neutral': '#89958E',
+        'on-neutral': '#2B2B2B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'card': '14px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+        '5xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '38px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-background text-on-background font-body min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Sidebar Admin (250px) -->
+  <aside class="hidden lg:flex flex-col w-[250px] shrink-0 min-h-[1024px] bg-surface border-r border-border" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="h-[72px] px-xl flex items-center gap-md border-b border-border">
+      <div class="w-9 h-9 rounded bg-primary-dark text-on-primary-dark flex items-center justify-center">
+        <i data-lucide="shield" class="w-5 h-5" aria-hidden="true"></i>
+      </div>
+      <div>
+        <p class="font-headline text-title-lg text-text-primary leading-none" data-design-text-token="title-lg">LESTARI</p>
+        <p class="text-caption text-text-secondary" data-design-text-token="caption">Panel Administrator</p>
+      </div>
+    </div>
+
+    <nav aria-label="Menu Administrator" class="flex-1 p-md flex flex-col gap-xs overflow-y-auto">
+      <a href="../dashboard-admin/DashboardAdmin.html" class="flex items-center gap-md px-md py-sm rounded text-text-secondary hover:bg-soft-mint hover:text-text-primary font-label text-label-lg">
+        <i data-lucide="layout-dashboard" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Dashboard</span>
+      </a>
+      <a href="../manajemen-pengguna-kms/ManajemenPenggunaKMS.html" class="flex items-center gap-md px-md py-sm rounded bg-primary-light text-on-primary-light font-label text-label-lg">
+        <i data-lucide="users" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Pengguna &amp; Kartu KMS</span>
+      </a>
+      <a href="../data-balita/DataBalita.html" class="flex items-center gap-md px-md py-sm rounded text-text-secondary hover:bg-soft-mint hover:text-text-primary font-label text-label-lg">
+        <i data-lucide="baby" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Data Balita</span>
+      </a>
+      <a href="../monitoring-iot-whatsapp/MonitoringIoTWhatsApp.html" class="flex items-center gap-md px-md py-sm rounded text-text-secondary hover:bg-soft-mint hover:text-text-primary font-label text-label-lg">
+        <i data-lucide="cpu" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Perangkat &amp; WhatsApp</span>
+      </a>
+    </nav>
+
+    <div class="p-md border-t border-border">
+      <a href="../login/Login.html" class="flex items-center gap-md px-md py-sm rounded text-on-danger-container hover:bg-danger-container font-label text-label-lg">
+        <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg">Keluar</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="h-[72px] bg-surface border-b border-border px-lg lg:px-3xl flex items-center justify-between gap-lg">
+      <h1 class="font-headline text-headline-sm text-text-primary" data-design-text-token="headline-sm">Manajemen Pengguna &amp; Kartu KMS Pintar</h1>
+      <button type="button" class="inline-flex items-center gap-sm h-[40px] px-lg rounded bg-primary-dark text-on-primary-dark font-label text-label-sm">
+        <i data-lucide="user-plus" class="w-4 h-4" aria-hidden="true"></i>
+        <span>Tambah Pengguna</span>
+      </button>
+    </header>
+
+    <main class="flex-1 p-lg lg:p-3xl flex flex-col gap-2xl">
+      <!-- Visual Preview Kartu KMS Pintar NFC/QR -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-center">
+        <article class="lg:col-span-5 bg-primary-dark text-on-primary-dark rounded-xl p-2xl shadow-sm flex flex-col justify-between gap-xl">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-sm">
+              <i data-lucide="heart-pulse" class="w-5 h-5" aria-hidden="true"></i>
+              <span class="font-headline text-title-lg">KARTU KMS PINTAR LESTARI</span>
+            </div>
+            <i data-lucide="wifi" class="w-5 h-5 rotate-90" aria-hidden="true"></i>
+          </div>
+
+          <div class="flex items-center justify-between gap-lg">
+            <div class="flex flex-col gap-xs">
+              <span class="text-caption opacity-80">Nama Balita</span>
+              <span class="font-headline text-headline-sm">Alya Putri</span>
+              <span class="text-body-md opacity-90 tabular-nums">ID: LST-0001 · Token: KMS-NGD-001</span>
+              <span class="text-caption opacity-80">Posyandu Lestari, Desa Ngadijayan</span>
+            </div>
+            <div class="w-20 h-20 rounded bg-surface text-text-primary flex flex-col items-center justify-center p-xs">
+              <i data-lucide="qr-code" class="w-12 h-12" aria-hidden="true"></i>
+              <span class="text-caption font-semibold">QR KMS</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="lg:col-span-7 bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col gap-md">
+          <h2 class="font-title text-title-lg text-text-primary" data-design-text-token="title-lg">Pengelolaan Kartu KMS NFC/QR</h2>
+          <p class="text-body-md text-text-secondary" data-design-text-token="body-md">
+            Kartu KMS hanya menyimpan ID unik / token yang terhubung ke database cloud, sehingga aman meskipun anak diantar oleh nenek, kerabat, atau pengasuh.
+          </p>
+          <div class="flex flex-wrap items-center gap-md pt-sm">
+            <button type="button" class="h-[40px] px-lg rounded bg-primary-dark text-on-primary-dark font-label text-label-sm">Hubungkan Kartu Baru</button>
+            <button type="button" class="h-[40px] px-lg rounded border border-border text-text-primary font-label text-label-sm">Cetak Kartu KMS</button>
+            <button type="button" class="h-[40px] px-lg rounded bg-danger-container text-on-danger-container font-label text-label-sm">Nonaktifkan Kartu</button>
+          </div>
+        </article>
+      </section>
+
+      <!-- Manajemen Pengguna Table -->
+      <section class="bg-surface border border-border rounded-card overflow-hidden shadow-sm">
+        <div class="px-xl py-lg border-b border-border flex items-center justify-between">
+          <h2 class="font-title text-title-lg text-text-primary" data-design-text-token="title-lg">Daftar Pengguna Sistem (RBAC)</h2>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-soft-mint border-b border-border">
+              <tr>
+                <th class="px-lg py-md font-label text-label-sm text-text-secondary">Nama Lengkap</th>
+                <th class="px-lg py-md font-label text-label-sm text-text-secondary">Email / Username</th>
+                <th class="px-lg py-md font-label text-label-sm text-text-secondary">Role</th>
+                <th class="px-lg py-md font-label text-label-sm text-text-secondary">Status</th>
+                <th class="px-lg py-md font-label text-label-sm text-text-secondary">Aksi</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border">
+              <tr>
+                <td class="px-lg py-md text-body-md font-semibold">Bidan Rina Kusuma</td>
+                <td class="px-lg py-md text-body-md text-text-secondary">bidan.rina@lestari.id</td>
+                <td class="px-lg py-md"><span class="px-md py-xs rounded-full bg-primary-light text-on-primary-light text-label-sm">Bidan</span></td>
+                <td class="px-lg py-md"><span class="px-md py-xs rounded-full bg-success-container text-on-success-container text-label-sm">Aktif</span></td>
+                <td class="px-lg py-md text-label-sm text-primary-dark">Edit · Reset Sandi</td>
+              </tr>
+              <tr>
+                <td class="px-lg py-md text-body-md font-semibold">Kader Sri Wahyuni</td>
+                <td class="px-lg py-md text-body-md text-text-secondary">kader.sri@lestari.id</td>
+                <td class="px-lg py-md"><span class="px-md py-xs rounded-full bg-info-container text-on-info-container text-label-sm">Kader</span></td>
+                <td class="px-lg py-md"><span class="px-md py-xs rounded-full bg-success-container text-on-success-container text-label-sm">Aktif</span></td>
+                <td class="px-lg py-md text-label-sm text-primary-dark">Edit · Reset Sandi</td>
+              </tr>
+              <tr>
+                <td class="px-lg py-md text-body-md font-semibold">Ibu Siti Rahma</td>
+                <td class="px-lg py-md text-body-md text-text-secondary">siti.rahma@lestari.id</td>
+                <td class="px-lg py-md"><span class="px-md py-xs rounded-full bg-soft-mint text-text-primary text-label-sm">Ibu Balita</span></td>
+                <td class="px-lg py-md"><span class="px-md py-xs rounded-full bg-success-container text-on-success-container text-label-sm">Aktif</span></td>
+                <td class="px-lg py-md text-label-sm text-primary-dark">Edit · Reset Sandi</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+
+
+</body></html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kalkulator MPASI Hemat — LESTARI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2E8B68',
+        'on-primary': '#111111',
+        'primary-dark': '#17634D',
+        'on-primary-dark': '#FFFFFF',
+        'primary-light': '#E8F5EE',
+        'on-primary-light': '#17634D',
+        'soft-mint': '#F2FAF5',
+        'on-soft-mint': '#24352E',
+        'background': '#F7F9F7',
+        'on-background': '#24352E',
+        'surface': '#FFFFFF',
+        'on-surface': '#24352E',
+        'surface-variant': '#F2FAF5',
+        'on-surface-variant': '#68756E',
+        'text-primary': '#24352E',
+        'text-secondary': '#67756D',
+        'border': '#E5EBE7',
+        'disabled': '#AAB5AE',
+        'success': '#2E8B68',
+        'on-success': '#111111',
+        'success-container': '#E8F5EE',
+        'on-success-container': '#17634D',
+        'warning': '#F4C95D',
+        'on-warning': '#24352E',
+        'warning-container': '#FEF8E6',
+        'on-warning-container': '#5C4300',
+        'danger': '#E56B6F',
+        'on-danger': '#1F2E28',
+        'danger-container': '#FDECEC',
+        'on-danger-container': '#7A1C20',
+        'info': '#5B9BD5',
+        'on-info': '#2F2F2F',
+        'info-container': '#EAF3FB',
+        'on-info-container': '#164A7A',
+        'neutral': '#89958E',
+        'on-neutral': '#2B2B2B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'card': '14px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+        '5xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '38px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-background text-on-background font-body min-h-[884px] flex flex-col pb-5xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <header class="sticky top-0 z-30 bg-surface border-b border-border px-lg h-[64px] flex items-center justify-between">
+    <div class="flex items-center gap-sm">
+      <a href="../dashboard-ibu/DashboardIbu.html" aria-label="Kembali ke Beranda" class="w-9 h-9 rounded bg-soft-mint text-primary-dark flex items-center justify-center">
+        <i data-lucide="arrow-left" class="w-5 h-5" aria-hidden="true"></i>
+      </a>
+      <h1 class="font-headline text-title-lg text-text-primary" data-design-text-token="title-lg">Kalkulator MPASI Hemat</h1>
+    </div>
+  </header>
+
+  <main class="flex-1 p-lg flex flex-col gap-xl max-w-md mx-auto w-full">
+    <!-- Input Form -->
+    <section class="bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col gap-md">
+      <h2 class="font-title text-title-lg text-text-primary" data-design-text-token="title-lg">Rencanakan Menu Harian</h2>
+      <div class="grid grid-cols-2 gap-md">
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-sm text-text-primary">Usia Anak</span>
+          <select class="h-[44px] px-md rounded border border-border text-body-md">
+            <option>6–8 bulan</option>
+            <option>9–11 bulan</option>
+            <option selected>12–23 bulan</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-sm text-text-primary">Anggaran / Hari</span>
+          <input type="text" value="Rp 15.000" class="h-[44px] px-md rounded border border-border text-body-md tabular-nums">
+        </label>
+      </div>
+
+      <div class="flex flex-col gap-xs">
+        <span class="font-label text-label-sm text-text-primary">Bahan Pangan Lokal Tersedia (Pasar Kartasura)</span>
+        <div class="flex flex-wrap gap-sm">
+          <span class="px-md py-xs rounded-full bg-primary-dark text-on-primary-dark text-label-sm">Telur</span>
+          <span class="px-md py-xs rounded-full bg-primary-dark text-on-primary-dark text-label-sm">Ikan Lele</span>
+          <span class="px-md py-xs rounded-full bg-primary-dark text-on-primary-dark text-label-sm">Tempe</span>
+          <span class="px-md py-xs rounded-full bg-soft-mint border border-border text-text-primary text-label-sm">Hati Ayam</span>
+          <span class="px-md py-xs rounded-full bg-soft-mint border border-border text-text-primary text-label-sm">Ikan Kembung</span>
+          <span class="px-md py-xs rounded-full bg-primary-dark text-on-primary-dark text-label-sm">Sayuran Hijau</span>
+        </div>
+      </div>
+
+      <button type="button" class="w-full h-[44px] rounded bg-primary-dark text-on-primary-dark font-label text-label-lg">
+        Cari Rekomendasi Menu Hemat
+      </button>
+    </section>
+
+    <!-- Menu Recommendations -->
+    <section class="flex flex-col gap-md">
+      <h2 class="font-title text-title-lg text-text-primary" data-design-text-token="title-lg">Rekomendasi Menu (Estimasi Rp 13.500)</h2>
+
+      <article class="bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col gap-sm">
+        <div class="flex items-center justify-between">
+          <h3 class="font-label text-label-lg text-primary-dark">1. Nasi Tim Ikan Lele &amp; Bayam</h3>
+          <span class="font-label text-label-sm text-text-primary tabular-nums">Rp 7.500</span>
+        </div>
+        <p class="text-body-md text-text-secondary">Ikan lele segar (Rp 4.500), bayam lokal (Rp 1.500), beras &amp; minyak kelapa (Rp 1.500).</p>
+      </article>
+
+      <article class="bg-surface border border-border rounded-card p-xl shadow-sm flex flex-col gap-sm">
+        <div class="flex items-center justify-between">
+          <h3 class="font-label text-label-lg text-primary-dark">2. Orak-Arik Telur &amp; Tempe Kukus</h3>
+          <span class="font-label text-label-sm text-text-primary tabular-nums">Rp 6.000</span>
+        </div>
+        <p class="text-body-md text-text-secondary">Telur ayam (Rp 2.500), tempe kedelai (Rp 2.000), wortel parut (Rp 1.500).</p>
+      </article>
+
+      <div class="bg-info-container border border-info rounded p-md flex items-start gap-sm text-on-info-container">
+        <i data-lucide="info" class="w-4 h-4 shrink-0 mt-xs" aria-hidden="true"></i>
+        <p class="text-caption">
+          Perkiraan harga mengikuti data pasar sekitar Kartasura. Menu ini adalah referensi hemat; tetap ikuti panduan porsi dan gizi dari Bidan/Tenaga Kesehatan Posyandu.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav aria-label="Navigasi Ibu" class="fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-border h-[64px] px-sm grid grid-cols-5 items-center">
+    <a href="../dashboard-ibu/DashboardIbu.html" class="flex flex-col items-center justify-center gap-xs text-text-secondary">
+      <i data-lucide="home" class="w-5 h-5" aria-hidden="true"></i>
+      <span class="text-caption" data-design-text-token="caption">Beranda</span>
+    </a>
+    <a href="../pertumbuhan-ibu/PertumbuhanHasilIbu.html" class="flex flex-col items-center justify-center gap-xs text-text-secondary">
+      <i data-lucide="trending-up" class="w-5 h-5" aria-hidden="true"></i>
+      <span class="text-caption" data-design-text-token="caption">Tumbuh</span>
+    </a>
+    <a href="../webcv-prescreening/WebCVPreScreening.html" class="flex flex-col items-center justify-center gap-xs text-text-secondary">
+      <i data-lucide="camera" class="w-5 h-5" aria-hidden="true"></i>
+      <span class="text-caption" data-design-text-token="caption">Web-CV</span>
+    </a>
+    <a href="../kalkulator-mpasi/KalkulatorMPASI.html" class="flex flex-col items-center justify-center gap-xs text-primary-dark">
+      <i data-lucide="utensils" class="w-5 h-5" aria-hidden="true"></i>
+      <span class="text-caption font-semibold" data-design-text-token="caption">MPASI</span>
+    </a>
+    <a href="../whatsapp-ibu/WhatsAppLestari.html" class="flex flex-col items-center justify-center gap-xs text-text-secondary">
+      <i data-lucide="message-circle" class="w-5 h-5" aria-hidden="true"></i>
+      <span class="text-caption" data-design-text-token="caption">Bantuan</span>
+    </a>
+  </nav>
+
+
+
+</body></html>
