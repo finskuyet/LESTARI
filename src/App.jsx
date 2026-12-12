@@ -59,6 +59,7 @@ export default function App() {
           <Route path="/petugas/scan-kms" element={<PemeriksaanScanPage defaultOpenScanner />} />
           <Route path="/petugas/validasi" element={<StatusGiziValidasiPage />} />
           <Route path="/petugas/laporan" element={<LaporanNotifikasiPage />} />
+          <Route path="/petugas/pengguna" element={<ManajemenPenggunaKMSPage shell="petugas" />} />
           <Route path="/petugas/monitoring" element={<MonitoringIoTWhatsAppPage shell="petugas" />} />
 
           {/* Ibu Balita Routes */}

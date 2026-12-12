@@ -4,11 +4,22 @@
 -- Posyandu Lestari, Desa Ngadijayan, Kecamatan Kartasura
 -- ============================================================================
 
--- 1. Enum Role & Status
-create type public.user_role as enum ('admin', 'bidan', 'kader', 'ibu');
-create type public.measurement_source as enum ('iot_posyandu', 'manual_posyandu', 'web_cv_rumah');
-create type public.validation_status as enum ('menunggu_validasi', 'sudah_divalidasi', 'minta_ukur_ulang', 'ditolak');
-create type public.monitoring_status as enum ('Normal', 'Perlu Pemantauan', 'Perlu Tindak Lanjut');
+-- 1. Enum Role & Status (aman dijalankan ulang / idempotent)
+do $$ begin
+  create type public.user_role as enum ('admin', 'bidan', 'kader', 'ibu');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type public.measurement_source as enum ('iot_posyandu', 'manual_posyandu', 'web_cv_rumah');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type public.validation_status as enum ('menunggu_validasi', 'sudah_divalidasi', 'minta_ukur_ulang', 'ditolak');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type public.monitoring_status as enum ('Normal', 'Perlu Pemantauan', 'Perlu Tindak Lanjut');
+exception when duplicate_object then null; end $$;
 
 -- 2. Tabel Profil Pengguna (terhubung ke auth.users Supabase)
 create table if not exists public.profiles (
@@ -144,7 +155,10 @@ alter table public.profiles enable row level security;
 alter table public.children enable row level security;
 alter table public.kms_cards enable row level security;
 alter table public.measurements enable row level security;
+alter table public.posyandu_schedules enable row level security;
+alter table public.mpasi_ingredients enable row level security;
 alter table public.whatsapp_messages enable row level security;
+alter table public.iot_devices enable row level security;
 alter table public.activity_logs enable row level security;
 
 -- Helper: cek role pengguna saat ini
@@ -158,23 +172,43 @@ as $$
 $$;
 
 -- Ibu hanya dapat melihat profil sendiri; Petugas/Admin dapat melihat sesuai kewenangan
+drop policy if exists "profiles_select_policy" on public.profiles;
 create policy "profiles_select_policy" on public.profiles
 for select using (
   id = auth.uid() or public.current_user_role() in ('admin', 'bidan', 'kader')
 );
 
+-- Bidan & Admin dapat menonaktifkan/mengubah status profil non-admin dan menghapus pengguna yang tidak aktif
+drop policy if exists "profiles_update_bidan_admin" on public.profiles;
+create policy "profiles_update_bidan_admin" on public.profiles
+for update using (
+  (public.current_user_role() = 'admin')
+  or (public.current_user_role() = 'bidan' and role <> 'admin')
+);
+
+drop policy if exists "profiles_delete_inactive_bidan_admin" on public.profiles;
+create policy "profiles_delete_inactive_bidan_admin" on public.profiles
+for delete using (
+  is_active = false
+  and role <> 'admin'
+  and public.current_user_role() in ('admin', 'bidan')
+);
+
 -- Ibu hanya dapat melihat anak yang terhubung dengan akunnya
+drop policy if exists "children_select_policy" on public.children;
 create policy "children_select_policy" on public.children
 for select using (
   mother_id = auth.uid() or public.current_user_role() in ('admin', 'bidan', 'kader')
 );
 
+drop policy if exists "children_write_petugas_admin" on public.children;
 create policy "children_write_petugas_admin" on public.children
 for all using (
   public.current_user_role() in ('admin', 'bidan', 'kader')
 );
 
 -- Ibu hanya melihat hasil pengukuran anak sendiri yang sudah divalidasi (atau pre-screening miliknya)
+drop policy if exists "measurements_select_policy" on public.measurements;
 create policy "measurements_select_policy" on public.measurements
 for select using (
   public.current_user_role() in ('admin', 'bidan', 'kader')
@@ -186,6 +220,7 @@ for select using (
   )
 );
 
+drop policy if exists "measurements_insert_policy" on public.measurements;
 create policy "measurements_insert_policy" on public.measurements
 for insert with check (
   public.current_user_role() in ('admin', 'bidan', 'kader')
@@ -199,10 +234,51 @@ for insert with check (
 );
 
 -- Hanya Bidan dan Admin yang dapat memvalidasi / mengubah status validasi
+drop policy if exists "measurements_update_validator" on public.measurements;
 create policy "measurements_update_validator" on public.measurements
 for update using (
   public.current_user_role() in ('admin', 'bidan')
 );
+
+-- Jadwal Posyandu & Harga Bahan MPASI: semua user login dapat membaca, hanya Petugas/Admin yang dapat mengubah
+drop policy if exists "schedules_select_all" on public.posyandu_schedules;
+create policy "schedules_select_all" on public.posyandu_schedules
+for select to authenticated using (true);
+
+drop policy if exists "schedules_write_petugas_admin" on public.posyandu_schedules;
+create policy "schedules_write_petugas_admin" on public.posyandu_schedules
+for all using (public.current_user_role() in ('admin', 'bidan', 'kader'));
+
+drop policy if exists "mpasi_select_all" on public.mpasi_ingredients;
+create policy "mpasi_select_all" on public.mpasi_ingredients
+for select to authenticated using (true);
+
+drop policy if exists "mpasi_write_admin" on public.mpasi_ingredients;
+create policy "mpasi_write_admin" on public.mpasi_ingredients
+for all using (public.current_user_role() in ('admin', 'bidan'));
+
+-- Perangkat IoT, Kartu KMS, WhatsApp & Log: khusus Petugas/Admin (Ibu hanya pesan WA miliknya)
+drop policy if exists "iot_petugas_admin" on public.iot_devices;
+create policy "iot_petugas_admin" on public.iot_devices
+for all using (public.current_user_role() in ('admin', 'bidan', 'kader'));
+
+drop policy if exists "kms_cards_petugas_admin" on public.kms_cards;
+create policy "kms_cards_petugas_admin" on public.kms_cards
+for all using (public.current_user_role() in ('admin', 'bidan', 'kader'));
+
+drop policy if exists "wa_messages_select_policy" on public.whatsapp_messages;
+create policy "wa_messages_select_policy" on public.whatsapp_messages
+for select using (
+  recipient_profile_id = auth.uid() or public.current_user_role() in ('admin', 'bidan', 'kader')
+);
+
+drop policy if exists "wa_messages_write_petugas_admin" on public.whatsapp_messages;
+create policy "wa_messages_write_petugas_admin" on public.whatsapp_messages
+for insert with check (public.current_user_role() in ('admin', 'bidan', 'kader'));
+
+drop policy if exists "activity_logs_petugas_admin" on public.activity_logs;
+create policy "activity_logs_petugas_admin" on public.activity_logs
+for all using (public.current_user_role() in ('admin', 'bidan', 'kader'));
 
 -- ============================================================================
 -- REALTIME SYNC ANTAR-DEVICE (Supabase Realtime Publication)
@@ -217,23 +293,20 @@ create table if not exists public.lestari_live_state (
 
 alter table public.lestari_live_state enable row level security;
 
+drop policy if exists "live_state_authenticated_read" on public.lestari_live_state;
 create policy "live_state_authenticated_read" on public.lestari_live_state
 for select to authenticated using (true);
 
+drop policy if exists "live_state_authenticated_write" on public.lestari_live_state;
 create policy "live_state_authenticated_write" on public.lestari_live_state
 for all to authenticated using (true) with check (true);
 
--- Aktifkan publikasi Supabase Realtime untuk tabel inti (HP <-> Laptop <-> ESP32 IoT)
-do $$
-begin
-  alter publication supabase_realtime add table public.children;
-  alter publication supabase_realtime add table public.measurements;
-  alter publication supabase_realtime add table public.posyandu_schedules;
-  alter publication supabase_realtime add table public.mpasi_ingredients;
-  alter publication supabase_realtime add table public.whatsapp_messages;
-  alter publication supabase_realtime add table public.activity_logs;
-  alter publication supabase_realtime add table public.lestari_live_state;
-exception when duplicate_object then
-  null;
-end $$;
+-- Aktifkan publikasi Supabase Realtime untuk setiap tabel inti secara individual
+do $$ begin alter publication supabase_realtime add table public.children; exception when duplicate_object then null; end $$;
+do $$ begin alter publication supabase_realtime add table public.measurements; exception when duplicate_object then null; end $$;
+do $$ begin alter publication supabase_realtime add table public.posyandu_schedules; exception when duplicate_object then null; end $$;
+do $$ begin alter publication supabase_realtime add table public.mpasi_ingredients; exception when duplicate_object then null; end $$;
+do $$ begin alter publication supabase_realtime add table public.whatsapp_messages; exception when duplicate_object then null; end $$;
+do $$ begin alter publication supabase_realtime add table public.activity_logs; exception when duplicate_object then null; end $$;
+do $$ begin alter publication supabase_realtime add table public.lestari_live_state; exception when duplicate_object then null; end $$;
 

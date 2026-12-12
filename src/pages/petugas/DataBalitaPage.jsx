@@ -1,6 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FileSpreadsheet, Plus, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
+import {
+  AlertTriangle,
+  FileSpreadsheet,
+  Plus,
+  Power,
+  RotateCcw,
+  Search,
+  SlidersHorizontal,
+  Trash2,
+} from 'lucide-react';
 import { PetugasLayout } from '../../layouts/PetugasLayout';
 import { AdminLayout } from '../../layouts/AdminLayout';
 import { useLestari } from '../../context/LestariContext';
@@ -8,6 +17,7 @@ import { StatusBadge, getMonitoringStatusBadge } from '../../components/ui/Badge
 import { Modal } from '../../components/ui/Modal';
 import { GoogleSheetsSyncModal } from '../../components/ui/GoogleSheetsSyncModal';
 import { isValidAppsScriptUrl } from '../../lib/googleSheetsSync';
+import { getToddlerInactivityInfo } from '../../data/mockData';
 
 const INITIAL_FORM = {
   name: '',
@@ -23,7 +33,14 @@ const INITIAL_FORM = {
 };
 
 export function DataBalitaPage({ shell = 'petugas' }) {
-  const { toddlers, googleSheetsConfig, addToddler, updateToddler } = useLestari();
+  const {
+    toddlers,
+    googleSheetsConfig,
+    addToddler,
+    updateToddler,
+    toggleToddlerActive,
+    deleteInactiveToddler,
+  } = useLestari();
   const [search, setSearch] = useState('');
   const [sheetsModalOpen, setSheetsModalOpen] = useState(false);
   const isSheetsConnected = isValidAppsScriptUrl(googleSheetsConfig.webhookUrl);
@@ -32,19 +49,32 @@ export function DataBalitaPage({ shell = 'petugas' }) {
   const [genderFilter, setGenderFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [vaccineFilter, setVaccineFilter] = useState('all');
+  const [activityFilter, setActivityFilter] = useState('all'); // 'all' | 'active' | 'inactive'
   const [page, setPage] = useState(1);
+
+  // State Modal Hapus Anggota Balita Tidak Aktif Lama
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleteReason, setDeleteReason] = useState('');
+  const [deleteError, setDeleteError] = useState('');
+
+  const inactiveToddlersCount = useMemo(
+    () => toddlers.filter((c) => getToddlerInactivityInfo(c).isLongInactive).length,
+    [toddlers]
+  );
 
   const activeFilterCount =
     (ageFilter !== 'all' ? 1 : 0) +
     (genderFilter !== 'all' ? 1 : 0) +
     (statusFilter !== 'all' ? 1 : 0) +
-    (vaccineFilter !== 'all' ? 1 : 0);
+    (vaccineFilter !== 'all' ? 1 : 0) +
+    (activityFilter !== 'all' ? 1 : 0);
 
   const handleResetFilters = () => {
     setAgeFilter('all');
     setGenderFilter('all');
     setStatusFilter('all');
     setVaccineFilter('all');
+    setActivityFilter('all');
     setPage(1);
   };
 
@@ -68,9 +98,14 @@ export function DataBalitaPage({ shell = 'petugas' }) {
       if (genderFilter !== 'all' && c.gender !== genderFilter) return false;
       if (statusFilter !== 'all' && c.status !== statusFilter) return false;
       if (vaccineFilter !== 'all' && (c.vaccineStatus || 'Belum') !== vaccineFilter) return false;
+      if (activityFilter !== 'all') {
+        const info = getToddlerInactivityInfo(c);
+        if (activityFilter === 'inactive' && !info.isLongInactive) return false;
+        if (activityFilter === 'active' && info.isLongInactive) return false;
+      }
       return true;
     });
-  }, [toddlers, search, ageFilter, genderFilter, statusFilter, vaccineFilter]);
+  }, [toddlers, search, ageFilter, genderFilter, statusFilter, vaccineFilter, activityFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const safePage = Math.min(page, totalPages);
@@ -128,6 +163,45 @@ export function DataBalitaPage({ shell = 'petugas' }) {
     }
     setModalOpen(false);
     setTimeout(() => setToast(''), 4000);
+  };
+
+  const handleToggleActive = (child) => {
+    const res = toggleToddlerActive(child.id);
+    if (res.ok) {
+      setToast(
+        `${child.name} (${child.id}) ditandai ${
+          res.isActive ? 'Aktif kembali' : 'Tidak Aktif — kini dapat dihapus jika sudah pindah/lulus'
+        }.`
+      );
+      setTimeout(() => setToast(''), 4500);
+    }
+  };
+
+  const openDeleteModal = (child) => {
+    const info = getToddlerInactivityInfo(child);
+    setDeleteTarget(child);
+    setDeleteReason(info.reason || '');
+    setDeleteError('');
+  };
+
+  const handleConfirmDeleteToddler = (e) => {
+    e.preventDefault();
+    if (!deleteTarget) return;
+    if (!deleteReason.trim()) {
+      setDeleteError('Mohon cantumkan alasan penghapusan untuk catatan audit Posyandu.');
+      return;
+    }
+    const res = deleteInactiveToddler(deleteTarget.id, deleteReason);
+    if (!res.ok) {
+      setDeleteError(res.error);
+      return;
+    }
+    setDeleteTarget(null);
+    setDeleteReason('');
+    setToast(
+      `Anggota balita ${res.deletedName} telah dihapus dari daftar aktif dan dicatat ke log audit.`
+    );
+    setTimeout(() => setToast(''), 4500);
   };
 
   const LayoutComp = shell === 'admin' ? AdminLayout : PetugasLayout;
@@ -214,7 +288,7 @@ export function DataBalitaPage({ shell = 'petugas' }) {
           }`}
         >
           <div className="overflow-hidden">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-sm sm:gap-md">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-sm sm:gap-md">
               <label className="flex flex-col gap-xs">
                 <span className="font-label text-caption text-text-secondary">Usia Balita</span>
                 <select
@@ -284,6 +358,25 @@ export function DataBalitaPage({ shell = 'petugas' }) {
                   <option value="Belum">Belum Vaksin</option>
                 </select>
               </label>
+
+              <label className="flex flex-col gap-xs">
+                <span className="font-label text-caption text-text-secondary">
+                  Keaktifan ({inactiveToddlersCount} tidak aktif)
+                </span>
+                <select
+                  aria-label="Filter Keaktifan Balita"
+                  value={activityFilter}
+                  onChange={(e) => {
+                    setActivityFilter(e.target.value);
+                    setPage(1);
+                  }}
+                  className="w-full h-[44px] pl-md pr-3xl rounded bg-background border border-border text-body-md text-text-primary focus:border-primary focus:ring-2 focus:ring-primary-light focus:outline-none"
+                >
+                  <option value="all">Semua Keaktifan</option>
+                  <option value="active">Aktif Diperiksa</option>
+                  <option value="inactive">Tidak Aktif Lama ({inactiveToddlersCount})</option>
+                </select>
+              </label>
             </div>
 
             {activeFilterCount > 0 && (
@@ -347,6 +440,7 @@ export function DataBalitaPage({ shell = 'petugas' }) {
               ) : (
                 paginated.map((child, idx) => {
                   const badge = getMonitoringStatusBadge(child.status);
+                  const inactivity = getToddlerInactivityInfo(child);
                   const avatarTone =
                     child.status === 'Perlu Tindak Lanjut'
                       ? 'bg-danger-container text-on-danger-container'
@@ -355,7 +449,12 @@ export function DataBalitaPage({ shell = 'petugas' }) {
                       : 'bg-primary-light text-on-primary-light';
 
                   return (
-                    <tr key={child.id} className="hover:bg-soft-mint transition-colors">
+                    <tr
+                      key={child.id}
+                      className={`hover:bg-soft-mint transition-colors ${
+                        inactivity.isLongInactive ? 'bg-background/60' : ''
+                      }`}
+                    >
                       <td className="px-lg py-md text-body-md text-text-secondary tabular-nums">
                         {(safePage - 1) * pageSize + idx + 1}
                       </td>
@@ -374,7 +473,16 @@ export function DataBalitaPage({ shell = 'petugas' }) {
                               {child.initials}
                             </div>
                           )}
-                          <span className="text-body-md font-semibold text-text-primary">{child.name}</span>
+                          <div className="flex flex-col gap-0.5 min-w-0">
+                            <span className="text-body-md font-semibold text-text-primary">
+                              {child.name}
+                            </span>
+                            {inactivity.isLongInactive && (
+                              <span className="inline-flex items-center self-start px-xs py-0.5 rounded bg-danger-container text-on-danger-container text-[11px] font-semibold">
+                                {inactivity.badgeLabel} · Terakhir {child.lastMeasuredDate}
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </td>
                       <td className="px-lg py-md text-body-md text-text-secondary tabular-nums">
@@ -402,7 +510,7 @@ export function DataBalitaPage({ shell = 'petugas' }) {
                         </StatusBadge>
                       </td>
                       <td className="px-lg py-md">
-                        <div className="flex items-center gap-md">
+                        <div className="flex flex-wrap items-center gap-sm">
                           <Link
                             to={`/petugas/balita/${child.id}`}
                             className="font-label text-label-sm text-primary-dark hover:underline"
@@ -416,6 +524,30 @@ export function DataBalitaPage({ shell = 'petugas' }) {
                           >
                             Edit
                           </button>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleActive(child)}
+                            title={
+                              inactivity.isLongInactive
+                                ? 'Aktifkan kembali anggota balita ini'
+                                : 'Tandai tidak aktif (mis. pindah domisili / lulus balita)'
+                            }
+                            className="inline-flex items-center gap-0.5 font-label text-caption text-text-secondary hover:text-primary-dark"
+                          >
+                            <Power className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>{inactivity.isLongInactive ? 'Aktifkan' : 'Nonaktif'}</span>
+                          </button>
+                          {inactivity.canDelete && (
+                            <button
+                              type="button"
+                              onClick={() => openDeleteModal(child)}
+                              className="inline-flex items-center gap-0.5 px-sm py-0.5 rounded bg-danger-container text-on-danger-container font-label text-caption hover:opacity-90"
+                              title="Hapus anggota balita yang sudah tidak aktif lama"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>Hapus</span>
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -601,6 +733,95 @@ export function DataBalitaPage({ shell = 'petugas' }) {
           </label>
         </form>
       </Modal>
+      {/* Modal Konfirmasi Hapus Anggota Balita Tidak Aktif Lama */}
+      <Modal
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        title={`Hapus Anggota Balita Tidak Aktif (${deleteTarget?.id || ''})`}
+        description="Penghapusan data anggota balita tidak aktif akan dicatat pada log audit dan langsung menyinkronkan Google Sheets."
+        maxWidth="max-w-lg"
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => setDeleteTarget(null)}
+              className="h-[44px] px-lg rounded border border-border text-text-primary font-label text-label-sm"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              form="form-delete-balita"
+              className="inline-flex items-center gap-xs h-[44px] px-xl rounded bg-danger text-white font-label text-label-sm hover:opacity-90"
+            >
+              <Trash2 className="w-4 h-4" aria-hidden="true" />
+              <span>Ya, Hapus Permanen</span>
+            </button>
+          </>
+        }
+      >
+        {deleteTarget && (
+          <form id="form-delete-balita" onSubmit={handleConfirmDeleteToddler} className="flex flex-col gap-md">
+            <div className="bg-danger-container border border-danger rounded-card p-md flex items-start gap-sm text-on-danger-container">
+              <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="text-caption">
+                <p className="font-semibold text-body-md">
+                  {deleteTarget.name} ({deleteTarget.id}) — Ibu {deleteTarget.motherName}
+                </p>
+                <p>
+                  Terakhir diperiksa: <strong>{deleteTarget.lastMeasuredDate}</strong> · Usia:{' '}
+                  <strong>{deleteTarget.ageMonths} bulan</strong>. Data balita dan antrean pemeriksaannya
+                  akan dihapus dari daftar aktif.
+                </p>
+              </div>
+            </div>
+
+            {deleteError && (
+              <div className="bg-warning-container border border-warning rounded p-sm text-caption text-on-warning-container">
+                {deleteError}
+              </div>
+            )}
+
+            <div className="flex flex-wrap gap-xs">
+              {[
+                'Tidak aktif > 3 bulan tanpa kunjungan Posyandu',
+                'Keluarga pindah domisili ke luar Desa Ngadijayan',
+                'Lulus usia balita (≥ 5 tahun / 60 bulan)',
+              ].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => {
+                    setDeleteReason(preset);
+                    setDeleteError('');
+                  }}
+                  className="px-sm py-xs rounded-full bg-soft-mint border border-border text-caption text-primary-dark hover:bg-primary-light"
+                >
+                  {preset}
+                </button>
+              ))}
+            </div>
+
+            <label className="flex flex-col gap-xs">
+              <span className="font-label text-label-sm text-text-primary">
+                Alasan Penghapusan (Wajib untuk Audit)
+              </span>
+              <textarea
+                required
+                rows={2}
+                value={deleteReason}
+                onChange={(e) => {
+                  setDeleteReason(e.target.value);
+                  setDeleteError('');
+                }}
+                placeholder="Contoh: Keluarga pindah domisili / tidak aktif sejak Mei 2026."
+                className="p-md rounded border border-border text-body-md bg-background"
+              />
+            </label>
+          </form>
+        )}
+      </Modal>
+
       <GoogleSheetsSyncModal
         open={sheetsModalOpen}
         onClose={() => setSheetsModalOpen(false)}

@@ -10,6 +10,7 @@ import {
   INITIAL_WA_CONFIG,
   INITIAL_WA_MESSAGES,
   formatIndonesianNumber,
+  getToddlerInactivityInfo,
   simulateAnthropometryIndices,
 } from '../data/mockData';
 import {
@@ -608,6 +609,48 @@ export function LestariProvider({ children: reactChildren }) {
     appendLog('Edit Data Balita', `Memperbarui profil balita ${id}`);
   };
 
+  const toggleToddlerActive = (childId) => {
+    const target = toddlers.find((c) => c.id === childId);
+    if (!target) return { ok: false, error: 'Data balita tidak ditemukan.' };
+    const currentlyActive = target.isActive !== false && target.kmsActive !== false;
+    const nextActive = !currentlyActive;
+
+    setToddlers((prev) =>
+      prev.map((c) =>
+        c.id === childId
+          ? { ...c, isActive: nextActive, kmsActive: nextActive }
+          : c
+      )
+    );
+    appendLog(
+      nextActive ? 'Aktifkan Anggota Balita' : 'Nonaktifkan Anggota Balita',
+      `${target.name} (${target.id}) diubah menjadi ${nextActive ? 'Aktif' : 'Tidak Aktif'}`
+    );
+    return { ok: true, isActive: nextActive };
+  };
+
+  const deleteInactiveToddler = (childId, reason = '') => {
+    const target = toddlers.find((c) => c.id === childId);
+    if (!target) return { ok: false, error: 'Data balita tidak ditemukan.' };
+
+    const inactivity = getToddlerInactivityInfo(target);
+    if (!inactivity.canDelete) {
+      return {
+        ok: false,
+        error:
+          'Balita ini masih berstatus Aktif. Tandai "Nonaktifkan" terlebih dahulu jika sudah pindah domisili atau tidak aktif lama.',
+      };
+    }
+
+    setToddlers((prev) => prev.filter((c) => c.id !== childId));
+    setCheckups((prev) => prev.filter((chk) => chk.childId !== childId));
+    appendLog(
+      'Hapus Anggota Balita Tidak Aktif',
+      `Menghapus ${target.name} (${target.id}) — Alasan: ${reason.trim() || inactivity.reason || 'Sudah tidak aktif lama'}`
+    );
+    return { ok: true, deletedName: target.name };
+  };
+
   const addOfficerNote = (childId, noteText) => {
     if (!noteText.trim()) return;
     const noteObj = {
@@ -1191,14 +1234,44 @@ export function LestariProvider({ children: reactChildren }) {
   };
 
   const toggleUserStatus = (userId) => {
+    const target = users.find((u) => u.id === userId);
+    if (!target) return { ok: false, error: 'Pengguna tidak ditemukan.' };
+    if (currentUser?.id === userId) {
+      return { ok: false, error: 'Tidak dapat menonaktifkan akun yang sedang dipakai login.' };
+    }
+    if (target.role === 'admin' && currentUser?.roleGroup !== 'admin') {
+      return { ok: false, error: 'Akun Administrator tidak dapat diubah oleh Petugas.' };
+    }
+    const next = target.status === 'Aktif' ? 'Nonaktif' : 'Aktif';
     setUsers((prev) =>
-      prev.map((u) => {
-        if (u.id !== userId) return u;
-        const next = u.status === 'Aktif' ? 'Nonaktif' : 'Aktif';
-        appendLog('Ubah Status Akun', `${u.name} diubah menjadi ${next}`);
-        return { ...u, status: next };
-      })
+      prev.map((u) => (u.id === userId ? { ...u, status: next } : u))
     );
+    appendLog('Ubah Status Akun', `${target.name} diubah menjadi ${next}`);
+    return { ok: true, status: next };
+  };
+
+  const deleteInactiveUser = (userId, reason = '') => {
+    const target = users.find((u) => u.id === userId);
+    if (!target) return { ok: false, error: 'Pengguna tidak ditemukan.' };
+    if (currentUser?.id === userId) {
+      return { ok: false, error: 'Tidak dapat menghapus akun Anda sendiri yang sedang login.' };
+    }
+    if (target.role === 'admin') {
+      return { ok: false, error: 'Akun Administrator utama tidak dapat dihapus demi keamanan sistem.' };
+    }
+    if (target.status === 'Aktif') {
+      return {
+        ok: false,
+        error: 'Pengguna masih berstatus Aktif. Klik "Nonaktifkan" terlebih dahulu sebelum menghapus.',
+      };
+    }
+
+    setUsers((prev) => prev.filter((u) => u.id !== userId));
+    appendLog(
+      'Hapus Pengguna Tidak Aktif',
+      `Menghapus akun ${target.name} (${target.email}) — Alasan: ${reason.trim() || 'Akun tidak aktif'}`
+    );
+    return { ok: true, deletedName: target.name };
   };
 
   const updateKmsCard = (childId, { kmsToken, kmsActive, nfcUid }) => {
@@ -1278,6 +1351,8 @@ export function LestariProvider({ children: reactChildren }) {
     logout,
     addToddler,
     updateToddler,
+    toggleToddlerActive,
+    deleteInactiveToddler,
     addOfficerNote,
     submitMeasurement,
     validateCheckup,
@@ -1292,6 +1367,7 @@ export function LestariProvider({ children: reactChildren }) {
     resetUserPassword,
     changeOwnPassword,
     toggleUserStatus,
+    deleteInactiveUser,
     updateKmsCard,
     updateMpasiPrice,
     updateScheduleInfo,

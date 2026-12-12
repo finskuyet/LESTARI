@@ -52,6 +52,21 @@ export const INITIAL_USERS = [
     avatar: null,
   },
   {
+    id: 'usr-ibu-2',
+    name: 'Ibu Sari Wulandari',
+    email: 'sari.wulandari@lestari.id',
+    password: 'lestari2026',
+    role: 'ibu',
+    roleGroup: 'ibu',
+    roleLabel: 'Ibu Balita',
+    status: 'Nonaktif',
+    childId: 'LST-0004',
+    phoneWa: '+62 819-4421-0098',
+    lastActiveLabel: '10 Mei 2026 (7 bulan lalu)',
+    posyandu: 'Posyandu Lestari',
+    avatar: null,
+  },
+  {
     id: 'usr-admin-1',
     name: 'Admin Sistem',
     email: 'admin@lestari.id',
@@ -295,6 +310,48 @@ export const INITIAL_CHILDREN = [
         text: 'ASI eksklusif selesai dengan baik, MPASI usia 9 bulan tekstur cincang halus berjalan lancar.',
         author: 'Bidan Rina Kusuma',
         date: '11 Desember 2026',
+      },
+    ],
+  },
+  {
+    id: 'LST-0004',
+    name: 'Raka Wijaya',
+    initials: 'RW',
+    nik: '3311080904220004',
+    birthDate: '2022-04-09',
+    birthDateLabel: '09 Apr 2022',
+    ageMonths: 56,
+    gender: 'Laki-laki',
+    motherName: 'Sari Wulandari',
+    motherWa: '+62 819-4421-0098',
+    address: 'Desa Ngadijayan RT 01/RW 02, Kartasura',
+    kmsToken: 'KMS-NGD-004',
+    kmsActive: false,
+    isActive: false,
+    photo: null,
+    status: 'Normal',
+    birthWeightKg: 3.0,
+    birthLengthCm: 48.5,
+    lastWeightKg: 15.4,
+    lastHeightCm: 101.2,
+    lastHeadCircCm: 49.8,
+    lastWaistCircCm: 50.5,
+    vaccineStatus: 'Sudah',
+    vaccineNotes: 'Imunisasi dasar lengkap',
+    prevWeightKg: 15.1,
+    prevHeightCm: 100.4,
+    lastMeasuredDate: '10 Mei 2026',
+    lastValidatedBy: 'Bidan Rina Kusuma',
+    history: [
+      { month: 'Mar', date: '11 Maret 2026', weight: 15.1, height: 100.4, examiner: 'Bidan Rina Kusuma', status: 'Normal' },
+      { month: 'Mei', date: '10 Mei 2026', weight: 15.4, height: 101.2, examiner: 'Bidan Rina Kusuma', status: 'Normal' },
+    ],
+    notes: [
+      {
+        id: 'note-6',
+        text: 'Tidak hadir pemeriksaan sejak Mei 2026 (keluarga pindah domisili sementara).',
+        author: 'Kader Sri Wahyuni',
+        date: '10 Mei 2026',
       },
     ],
   },
@@ -610,6 +667,86 @@ export function simulateAnthropometryIndices(weightKg, heightCm, ageMonths) {
 export function formatIndonesianNumber(value, decimals = 1) {
   if (value === null || value === undefined || Number.isNaN(Number(value))) return '-';
   return Number(value).toFixed(decimals).replace('.', ',');
+}
+
+const ID_MONTHS_MAP = {
+  januari: 0,
+  februari: 1,
+  maret: 2,
+  april: 3,
+  mei: 4,
+  juni: 5,
+  juli: 6,
+  agustus: 7,
+  september: 8,
+  oktober: 9,
+  november: 10,
+  desember: 11,
+};
+
+function parseIndonesianDate(dateStr) {
+  if (!dateStr || typeof dateStr !== 'string') return null;
+  const parts = dateStr.trim().toLowerCase().split(/\s+/);
+  if (parts.length < 3) return null;
+  const day = parseInt(parts[0], 10);
+  const month = ID_MONTHS_MAP[parts[1]];
+  const year = parseInt(parts[2], 10);
+  if (Number.isNaN(day) || month === undefined || Number.isNaN(year)) return null;
+  return new Date(year, month, day);
+}
+
+/**
+ * Mendeteksi apakah anggota balita berstatus tidak aktif / sudah tidak aktif lama (>= 90 hari atau >= 60 bulan)
+ * sehingga memenuhi syarat untuk dihapus oleh Bidan atau Administrator.
+ */
+export function getToddlerInactivityInfo(child) {
+  if (!child) {
+    return { isLongInactive: false, canDelete: false, daysInactive: 0, badgeLabel: 'Aktif', reason: '' };
+  }
+
+  if (child.isActive === false || child.kmsActive === false) {
+    return {
+      isLongInactive: true,
+      canDelete: true,
+      daysInactive: 180,
+      badgeLabel: 'Tidak Aktif',
+      reason: 'Ditandai tidak aktif / kartu KMS nonaktif',
+    };
+  }
+
+  if (Number(child.ageMonths) >= 60) {
+    return {
+      isLongInactive: true,
+      canDelete: true,
+      daysInactive: 180,
+      badgeLabel: 'Lulus Balita (≥ 5 Thn)',
+      reason: `Usia sudah ${child.ageMonths} bulan (melewati batas balita 59 bulan)`,
+    };
+  }
+
+  const parsed = parseIndonesianDate(child.lastMeasuredDate);
+  if (parsed) {
+    const refDate = new Date(2026, 11, 12);
+    const diffDays = Math.floor((refDate.getTime() - parsed.getTime()) / (1000 * 60 * 60 * 24));
+    if (diffDays >= 90) {
+      const monthsAgo = Math.max(3, Math.floor(diffDays / 30));
+      return {
+        isLongInactive: true,
+        canDelete: true,
+        daysInactive: diffDays,
+        badgeLabel: `Tidak Aktif (${monthsAgo} bln)`,
+        reason: `Tidak ada pemeriksaan selama ${monthsAgo} bulan (terakhir ${child.lastMeasuredDate})`,
+      };
+    }
+  }
+
+  return {
+    isLongInactive: false,
+    canDelete: false,
+    daysInactive: 0,
+    badgeLabel: 'Aktif',
+    reason: '',
+  };
 }
 
 export function formatRupiah(amount) {

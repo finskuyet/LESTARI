@@ -13,6 +13,7 @@ import {
   Menu,
   ScanLine,
   TrendingUp,
+  Users,
   Wifi,
   X,
 } from 'lucide-react';
@@ -41,6 +42,7 @@ export function PetugasLayout({ title, headerRight, headerLeft, children }) {
       badge: pendingValidationsCount > 0 ? pendingValidationsCount : null,
     },
     { to: '/petugas/laporan', label: 'Laporan & Kehadiran', icon: FileText },
+    { to: '/petugas/pengguna', label: 'Kelola Pengguna', icon: Users },
     { to: '/petugas/monitoring', label: 'IoT & WhatsApp', icon: Cpu },
   ];
 

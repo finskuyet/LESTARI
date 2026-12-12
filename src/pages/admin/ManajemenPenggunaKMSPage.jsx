@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
+  AlertTriangle,
   CheckCircle2,
   Copy,
   Eye,
@@ -10,10 +11,12 @@ import {
   QrCode,
   RefreshCw,
   Smartphone,
+  Trash2,
   UserPlus,
   Wifi,
 } from 'lucide-react';
 import { AdminLayout } from '../../layouts/AdminLayout';
+import { PetugasLayout } from '../../layouts/PetugasLayout';
 import { useLestari } from '../../context/LestariContext';
 import { Modal } from '../../components/ui/Modal';
 import { generateReadablePassword } from '../../data/mockData';
@@ -23,12 +26,43 @@ import {
   writeWebNfcToken,
 } from '../../lib/kmsHardware';
 
-export function ManajemenPenggunaKMSPage() {
-  const { users, toddlers, addUser, resetUserPassword, toggleUserStatus, updateKmsCard } =
-    useLestari();
+export function ManajemenPenggunaKMSPage({ shell = 'admin' }) {
+  const {
+    currentUser,
+    users,
+    toddlers,
+    addUser,
+    resetUserPassword,
+    toggleUserStatus,
+    deleteInactiveUser,
+    updateKmsCard,
+  } = useLestari();
+
+  const isPetugasShell = shell === 'petugas';
+  const [userStatusFilter, setUserStatusFilter] = useState('all'); // 'all' | 'Aktif' | 'Nonaktif'
+  const [deleteUserTarget, setDeleteUserTarget] = useState(null);
+  const [deleteUserReason, setDeleteUserReason] = useState('');
+  const [deleteUserError, setDeleteUserError] = useState('');
+
+  // Pada panel Bidan/Petugas, sembunyikan akun Administrator agar tetap privat & aman
+  const scopedUsers = useMemo(
+    () => (isPetugasShell ? users.filter((u) => u.role !== 'admin') : users),
+    [users, isPetugasShell]
+  );
+
+  const inactiveUsersCount = useMemo(
+    () => scopedUsers.filter((u) => u.status !== 'Aktif').length,
+    [scopedUsers]
+  );
+
+  const visibleUsers = useMemo(() => {
+    if (userStatusFilter === 'all') return scopedUsers;
+    if (userStatusFilter === 'Nonaktif') return scopedUsers.filter((u) => u.status !== 'Aktif');
+    return scopedUsers.filter((u) => u.status === 'Aktif');
+  }, [scopedUsers, userStatusFilter]);
 
   const [selectedChildId, setSelectedChildId] = useState(toddlers[0]?.id || 'LST-0001');
-  const selectedChild = toddlers.find((t) => t.id === selectedChildId) || toddlers[0];
+  const selectedChild = toddlers.find((t) => t.id === selectedChildId) || toddlers[0] || null;
 
   // Modal Tambah Pengguna + Kata Sandi Awal
   const [addUserOpen, setAddUserOpen] = useState(false);
@@ -61,6 +95,12 @@ export function ManajemenPenggunaKMSPage() {
 
   useEffect(() => {
     let active = true;
+    if (!selectedChild?.kmsToken) {
+      setQrDataUrl('');
+      return () => {
+        active = false;
+      };
+    }
     generateKmsQrDataUrl(selectedChild.kmsToken)
       .then((url) => {
         if (active) setQrDataUrl(url);
@@ -71,7 +111,7 @@ export function ManajemenPenggunaKMSPage() {
     return () => {
       active = false;
     };
-  }, [selectedChild.kmsToken]);
+  }, [selectedChild?.kmsToken]);
 
   const handleWriteTokenToNfc = async () => {
     setWritingNfc(true);
@@ -189,6 +229,42 @@ export function ManajemenPenggunaKMSPage() {
     showToast(`Kartu KMS ${selectedChild.kmsToken} untuk ${selectedChild.name} telah dinonaktifkan.`);
   };
 
+  const handleToggleStatus = (user) => {
+    const res = toggleUserStatus(user.id);
+    if (!res?.ok && res?.error) {
+      showToast(res.error);
+      return;
+    }
+    showToast(
+      `Status ${user.name} diubah menjadi ${res.status}.${
+        res.status === 'Nonaktif' ? ' Kini akun dapat dihapus dari daftar.' : ''
+      }`
+    );
+  };
+
+  const openDeleteUserModal = (user) => {
+    setDeleteUserTarget(user);
+    setDeleteUserReason(user.lastActiveLabel ? `Akun tidak aktif sejak ${user.lastActiveLabel}` : '');
+    setDeleteUserError('');
+  };
+
+  const handleConfirmDeleteUser = (e) => {
+    e.preventDefault();
+    if (!deleteUserTarget) return;
+    if (!deleteUserReason.trim()) {
+      setDeleteUserError('Alasan penghapusan wajib diisi untuk catatan audit.');
+      return;
+    }
+    const res = deleteInactiveUser(deleteUserTarget.id, deleteUserReason);
+    if (!res.ok) {
+      setDeleteUserError(res.error);
+      return;
+    }
+    setDeleteUserTarget(null);
+    setDeleteUserReason('');
+    showToast(`Pengguna tidak aktif (${res.deletedName}) berhasil dihapus dari sistem.`);
+  };
+
   const getRolePill = (role) => {
     if (role === 'bidan') return 'bg-primary-light text-on-primary-light';
     if (role === 'kader') return 'bg-info-container text-on-info-container';
@@ -196,9 +272,15 @@ export function ManajemenPenggunaKMSPage() {
     return 'bg-soft-mint text-text-primary';
   };
 
+  const LayoutComp = isPetugasShell ? PetugasLayout : AdminLayout;
+
   return (
-    <AdminLayout
-      title="Manajemen Pengguna & Kartu KMS Pintar"
+    <LayoutComp
+      title={
+        isPetugasShell
+          ? 'Kelola Pengguna Tidak Aktif & Kartu KMS'
+          : 'Manajemen Pengguna & Kartu KMS Pintar'
+      }
       headerRight={
         <button
           type="button"
@@ -257,7 +339,8 @@ export function ManajemenPenggunaKMSPage() {
       )}
 
       {/* Visual Preview Kartu KMS Pintar NFC/QR */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-xl items-center">
+      {selectedChild && (
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-xl items-center">
         <article
           className={`lg:col-span-5 rounded-xl p-2xl shadow-sm flex flex-col justify-between gap-xl transition-opacity ${
             selectedChild.kmsActive
@@ -375,11 +458,39 @@ export function ManajemenPenggunaKMSPage() {
           </div>
         </article>
       </section>
+      )}
 
       {/* Manajemen Pengguna Table */}
       <section className="bg-surface border border-border rounded-card overflow-hidden shadow-sm">
-        <div className="px-xl py-lg border-b border-border flex items-center justify-between">
-          <h2 className="font-title text-title-lg text-text-primary">Daftar Pengguna Sistem (RBAC)</h2>
+        <div className="px-xl py-lg border-b border-border flex flex-wrap items-center justify-between gap-md">
+          <div>
+            <h2 className="font-title text-title-lg text-text-primary">
+              {isPetugasShell ? 'Daftar Pengguna Posyandu (Ibu & Kader)' : 'Daftar Pengguna Sistem (RBAC)'}
+            </h2>
+            <p className="text-caption text-text-secondary">
+              Nonaktifkan pengguna yang sudah tidak aktif, lalu klik <strong>Hapus</strong> untuk membersihkan akun tidak aktif.
+            </p>
+          </div>
+          <div className="flex items-center gap-xs">
+            {[
+              { key: 'all', label: `Semua (${scopedUsers.length})` },
+              { key: 'Aktif', label: 'Aktif' },
+              { key: 'Nonaktif', label: `Tidak Aktif (${inactiveUsersCount})` },
+            ].map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setUserStatusFilter(tab.key)}
+                className={`px-md py-xs rounded font-label text-caption transition-colors ${
+                  userStatusFilter === tab.key
+                    ? 'bg-primary-dark text-on-primary-dark'
+                    : 'bg-background border border-border text-text-secondary hover:text-text-primary'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
@@ -393,47 +504,77 @@ export function ManajemenPenggunaKMSPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {users.map((u) => (
-                <tr key={u.id} className="hover:bg-soft-mint">
-                  <td className="px-lg py-md text-body-md font-semibold text-text-primary">{u.name}</td>
-                  <td className="px-lg py-md text-body-md text-text-secondary">{u.email}</td>
-                  <td className="px-lg py-md">
-                    <span className={`px-md py-xs rounded-full text-label-sm ${getRolePill(u.role)}`}>
-                      {u.roleLabel}
-                    </span>
-                  </td>
-                  <td className="px-lg py-md">
-                    <span
-                      className={`px-md py-xs rounded-full text-label-sm ${
-                        u.status === 'Aktif'
-                          ? 'bg-success-container text-on-success-container'
-                          : 'bg-danger-container text-on-danger-container'
-                      }`}
-                    >
-                      {u.status}
-                    </span>
-                  </td>
-                  <td className="px-lg py-md">
-                    <div className="flex items-center gap-md text-label-sm">
-                      <button
-                        type="button"
-                        onClick={() => openResetModal(u)}
-                        className="inline-flex items-center gap-xs text-primary-dark hover:underline font-medium"
-                      >
-                        <KeyRound className="w-3.5 h-3.5" />
-                        <span>Reset Sandi</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => toggleUserStatus(u.id)}
-                        className="text-text-secondary hover:text-text-primary"
-                      >
-                        {u.status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan'}
-                      </button>
-                    </div>
+              {visibleUsers.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-lg py-2xl text-center text-body-md text-text-secondary">
+                    Tidak ada pengguna pada filter status ini.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                visibleUsers.map((u) => {
+                  const isSelf = currentUser?.id === u.id;
+                  const canDeleteUser = u.status !== 'Aktif' && u.role !== 'admin' && !isSelf;
+                  return (
+                    <tr key={u.id} className="hover:bg-soft-mint">
+                      <td className="px-lg py-md">
+                        <p className="text-body-md font-semibold text-text-primary">{u.name}</p>
+                        {u.lastActiveLabel && (
+                          <p className="text-caption text-text-secondary">Terakhir aktif: {u.lastActiveLabel}</p>
+                        )}
+                      </td>
+                      <td className="px-lg py-md text-body-md text-text-secondary">{u.email}</td>
+                      <td className="px-lg py-md">
+                        <span className={`px-md py-xs rounded-full text-label-sm ${getRolePill(u.role)}`}>
+                          {u.roleLabel}
+                        </span>
+                      </td>
+                      <td className="px-lg py-md">
+                        <span
+                          className={`px-md py-xs rounded-full text-label-sm ${
+                            u.status === 'Aktif'
+                              ? 'bg-success-container text-on-success-container'
+                              : 'bg-danger-container text-on-danger-container'
+                          }`}
+                        >
+                          {u.status}
+                        </span>
+                      </td>
+                      <td className="px-lg py-md">
+                        <div className="flex flex-wrap items-center gap-sm text-label-sm">
+                          <button
+                            type="button"
+                            onClick={() => openResetModal(u)}
+                            className="inline-flex items-center gap-xs text-primary-dark hover:underline font-medium"
+                          >
+                            <KeyRound className="w-3.5 h-3.5" />
+                            <span>Reset Sandi</span>
+                          </button>
+                          {!isSelf && u.role !== 'admin' && (
+                            <button
+                              type="button"
+                              onClick={() => handleToggleStatus(u)}
+                              className="text-text-secondary hover:text-text-primary"
+                            >
+                              {u.status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan'}
+                            </button>
+                          )}
+                          {canDeleteUser && (
+                            <button
+                              type="button"
+                              onClick={() => openDeleteUserModal(u)}
+                              className="inline-flex items-center gap-0.5 px-sm py-0.5 rounded bg-danger-container text-on-danger-container font-label text-caption hover:opacity-90"
+                              title="Hapus akun pengguna yang sudah tidak aktif"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>Hapus</span>
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>
@@ -543,7 +684,7 @@ export function ManajemenPenggunaKMSPage() {
               <option value="ibu">Ibu Balita</option>
               <option value="bidan">Bidan</option>
               <option value="kader">Kader Posyandu</option>
-              <option value="admin">Administrator</option>
+              {!isPetugasShell && <option value="admin">Administrator</option>}
             </select>
           </label>
           {userForm.role === 'ibu' && (
@@ -628,7 +769,7 @@ export function ManajemenPenggunaKMSPage() {
       <Modal
         open={linkCardOpen}
         onClose={() => setLinkCardOpen(false)}
-        title={`Hubungkan Token KMS Baru — ${selectedChild.name}`}
+        title={`Hubungkan Token KMS Baru — ${selectedChild?.name || ''}`}
         description="Masukkan token unik NFC/QR baru untuk mengganti atau menghubungkan kartu balita."
         maxWidth="max-w-md"
         footer={
@@ -670,7 +811,7 @@ export function ManajemenPenggunaKMSPage() {
         open={deactivateConfirmOpen}
         onClose={() => setDeactivateConfirmOpen(false)}
         title="Konfirmasi Nonaktifkan Kartu KMS"
-        description={`Apakah Anda yakin ingin menonaktifkan kartu ${selectedChild.kmsToken} milik ${selectedChild.name}? Kartu yang nonaktif tidak dapat digunakan saat scan Posyandu.`}
+        description={`Apakah Anda yakin ingin menonaktifkan kartu ${selectedChild?.kmsToken || ''} milik ${selectedChild?.name || ''}? Kartu yang nonaktif tidak dapat digunakan saat scan Posyandu.`}
         maxWidth="max-w-md"
         footer={
           <>
@@ -695,6 +836,94 @@ export function ManajemenPenggunaKMSPage() {
           Tindakan ini direkam pada Log Aktivitas Keamanan Sistem dan dapat diaktifkan kembali kapan saja.
         </p>
       </Modal>
-    </AdminLayout>
+
+      {/* Modal Konfirmasi Hapus Pengguna Tidak Aktif */}
+      <Modal
+        open={Boolean(deleteUserTarget)}
+        onClose={() => setDeleteUserTarget(null)}
+        title={`Hapus Pengguna Tidak Aktif — ${deleteUserTarget?.name || ''}`}
+        description="Akun pengguna berstatus Nonaktif akan dihapus permanen dari daftar dan dicatat pada Log Audit Keamanan."
+        maxWidth="max-w-lg"
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => setDeleteUserTarget(null)}
+              className="h-[44px] px-lg rounded border border-border text-text-primary font-label text-label-sm"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              form="form-delete-user"
+              className="inline-flex items-center gap-xs h-[44px] px-xl rounded bg-danger text-white font-label text-label-sm hover:opacity-90"
+            >
+              <Trash2 className="w-4 h-4" aria-hidden="true" />
+              <span>Ya, Hapus Pengguna</span>
+            </button>
+          </>
+        }
+      >
+        {deleteUserTarget && (
+          <form id="form-delete-user" onSubmit={handleConfirmDeleteUser} className="flex flex-col gap-md">
+            <div className="bg-danger-container border border-danger rounded-card p-md flex items-start gap-sm text-on-danger-container">
+              <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="text-caption">
+                <p className="font-semibold text-body-md">
+                  {deleteUserTarget.name} ({deleteUserTarget.roleLabel})
+                </p>
+                <p>
+                  Email: <strong>{deleteUserTarget.email}</strong> · Status:{' '}
+                  <strong>{deleteUserTarget.status}</strong>. Akun ini tidak akan dapat login kembali setelah dihapus.
+                </p>
+              </div>
+            </div>
+
+            {deleteUserError && (
+              <div className="bg-warning-container border border-warning rounded p-sm text-caption text-on-warning-container">
+                {deleteUserError}
+              </div>
+            )}
+
+            <div className="flex flex-wrap gap-xs">
+              {[
+                'Pengguna tidak aktif lama (> 6 bulan)',
+                'Orang tua / balita sudah pindah domisili',
+                'Akun duplikat / sudah tidak digunakan',
+              ].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => {
+                    setDeleteUserReason(preset);
+                    setDeleteUserError('');
+                  }}
+                  className="px-sm py-xs rounded-full bg-soft-mint border border-border text-caption text-primary-dark hover:bg-primary-light"
+                >
+                  {preset}
+                </button>
+              ))}
+            </div>
+
+            <label className="flex flex-col gap-xs">
+              <span className="font-label text-label-sm text-text-primary">
+                Alasan Penghapusan (Wajib untuk Audit)
+              </span>
+              <textarea
+                required
+                rows={2}
+                value={deleteUserReason}
+                onChange={(e) => {
+                  setDeleteUserReason(e.target.value);
+                  setDeleteUserError('');
+                }}
+                placeholder="Contoh: Pengguna tidak aktif sejak Mei 2026 karena pindah domisili."
+                className="p-md rounded border border-border text-body-md bg-background"
+              />
+            </label>
+          </form>
+        )}
+      </Modal>
+    </LayoutComp>
   );
 }
