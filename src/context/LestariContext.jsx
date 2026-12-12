@@ -329,15 +329,25 @@ export function LestariProvider({ children: reactChildren }) {
 
     syncManagerRef.current = manager;
 
-    // 3. Auto-resync saat HP/browser kembali aktif, fokus, online, + cek berkala tiap 4 detik
-    // (memastikan device lain tetap langsung menerima update meski WebSocket sempat tidur di HP)
+    // 3. Auto-resync saat HP/browser kembali aktif, fokus, online, + cek berkala tiap 10 detik (anti-tumpang-tindih)
+    let isPulling = false;
+    const safePull = async (label) => {
+      if (isPulling || !active) return;
+      isPulling = true;
+      try {
+        await pullLatestFromCloud(label);
+      } finally {
+        isPulling = false;
+      }
+    };
+
     const handleVisibilityOrFocus = () => {
       if (document.visibilityState === 'visible') {
-        pullLatestFromCloud('Data tersinkronisasi otomatis dari perangkat lain');
+        safePull('Data tersinkronisasi otomatis dari perangkat lain');
       }
     };
     const handleOnline = () => {
-      pullLatestFromCloud('Koneksi pulih — data tersinkronisasi');
+      safePull('Koneksi pulih — data tersinkronisasi');
     };
 
     let pollTimer = null;
@@ -347,9 +357,9 @@ export function LestariProvider({ children: reactChildren }) {
       window.addEventListener('online', handleOnline);
       pollTimer = setInterval(() => {
         if (document.visibilityState === 'visible') {
-          pullLatestFromCloud('Data baru tersinkronisasi dari perangkat lain');
+          safePull('Data baru tersinkronisasi dari perangkat lain');
         }
-      }, 4000);
+      }, 10000);
     }
 
     return () => {
@@ -552,18 +562,8 @@ export function LestariProvider({ children: reactChildren }) {
       const { user, error } = await signInWithSupabase(normalizedEmail, password);
 
       if (!error && user) {
-        // Muat snapshot cloud terbaru agar data dari device lain langsung tersinkron setelah login
-        const cloudSnap = await fetchCloudStateSnapshot();
-        if (cloudSnap) {
-          applyRemoteSharedState(cloudSnap, { summary: 'Data terbaru dimuat dari Supabase Cloud' });
-          if (Array.isArray(cloudSnap.users)) {
-            activeUsers = cloudSnap.users;
-            matchedLocal = activeUsers.find((u) => u.email.toLowerCase() === normalizedEmail);
-          }
-        }
-
         if (matchedLocal && matchedLocal.status !== 'Aktif') {
-          await signOutFromSupabase();
+          signOutFromSupabase().catch(() => {});
           return { ok: false, error: 'Akun ini sedang dinonaktifkan oleh Bidan / Administrator.' };
         }
         const matchedProfile = matchedLocal || {
@@ -579,18 +579,41 @@ export function LestariProvider({ children: reactChildren }) {
         };
         setCurrentUser(matchedProfile);
         appendLog('Login Supabase', `Masuk sebagai ${matchedProfile.roleLabel}`, matchedProfile.name);
+
+        // Tarik snapshot cloud terbaru secara non-blocking di latar belakang agar login terasa instan
+        fetchCloudStateSnapshot()
+          .then((cloudSnap) => {
+            if (cloudSnap) {
+              applyRemoteSharedState(cloudSnap, {
+                summary: 'Data terbaru dimuat dari Supabase Cloud',
+                silent: true,
+              });
+            }
+          })
+          .catch(() => {});
+
         return { ok: true, user: matchedProfile };
       }
 
-      // Jika belum ada di memori lokal device ini, tarik snapshot terbaru dari Supabase Cloud sebelum memeriksa
+      // Jika belum ada di memori lokal device ini, coba tarik snapshot cloud maksimal 2,5 detik
       if (!matchedLocal) {
-        const freshCloud = await fetchCloudStateSnapshot();
-        if (freshCloud) {
-          applyRemoteSharedState(freshCloud, { summary: 'Sinkronisasi akun dari Supabase Cloud' });
-          if (Array.isArray(freshCloud.users)) {
-            activeUsers = freshCloud.users;
-            matchedLocal = activeUsers.find((u) => u.email.toLowerCase() === normalizedEmail);
+        try {
+          const freshCloud = await Promise.race([
+            fetchCloudStateSnapshot(),
+            new Promise((resolve) => setTimeout(() => resolve(null), 2500)),
+          ]);
+          if (freshCloud) {
+            applyRemoteSharedState(freshCloud, {
+              summary: 'Sinkronisasi akun dari Supabase Cloud',
+              silent: true,
+            });
+            if (Array.isArray(freshCloud.users)) {
+              activeUsers = freshCloud.users;
+              matchedLocal = activeUsers.find((u) => u.email.toLowerCase() === normalizedEmail);
+            }
           }
+        } catch {
+          // lanjutkan tanpa memblokir login
         }
       }
 

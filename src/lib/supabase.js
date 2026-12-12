@@ -19,20 +19,38 @@ export const supabase = isSupabaseConfigured
     })
   : null;
 
+function withTimeout(promise, ms, timeoutMessage) {
+  let timer = null;
+  const timeoutPromise = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(timeoutMessage)), ms);
+  });
+  return Promise.race([promise, timeoutPromise]).finally(() => {
+    if (timer) clearTimeout(timer);
+  });
+}
+
 /**
  * Helper autentikasi hybrid:
- * - Jika Supabase terkonfigurasi (.env valid), menggunakan Supabase Auth.
+ * - Jika Supabase terkonfigurasi (.env valid), menggunakan Supabase Auth dengan batas waktu 8 detik.
  * - Jika belum, menggunakan Mode Simulasi lokal agar seluruh alur dapat diuji tanpa kredensial palsu.
  */
 export async function signInWithSupabase(email, password) {
   if (!supabase) {
     return { mode: 'simulation', user: null, error: null };
   }
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email,
-    password,
-  });
-  return { mode: 'supabase', user: data?.user ?? null, error };
+  try {
+    const { data, error } = await withTimeout(
+      supabase.auth.signInWithPassword({
+        email,
+        password,
+      }),
+      8000,
+      'Koneksi ke server Supabase terlalu lama (timeout). Periksa internet atau coba klik Masuk lagi.'
+    );
+    return { mode: 'supabase', user: data?.user ?? null, error };
+  } catch (err) {
+    return { mode: 'supabase', user: null, error: err };
+  }
 }
 
 export async function signUpWithSupabase(email, password, metadata = {}) {
